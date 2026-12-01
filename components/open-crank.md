@@ -1,0 +1,93 @@
+# open-crank: the engine
+
+> A heavy-duty diesel that answers back: connect your own firmware over J1939 and practise against an engine you could never keep at home.
+
+open-crank is the first machine built on open-tick. It brings what is about this engine: the physics, the engine's own logic, J1939, reference firmware for both levels, the scenarios and their criteria, and the scripts that drive a real board. Repository: [Open-Heavy-Machinery/open-crank](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0).
+
+## Three zones and one rule
+
+The repository is cut into three zones, and dependencies point one way only. CI enforces this.
+
+| Zone | Holds | May use | Must not contain |
+|---|---|---|---|
+| `portable/` | what goes to firmware: the J1939 codec (`j1939/`), the Level 1 reference controller (`machine_ctrl/`), the Level 2 engine-ECU logic (`engine_ecu/`) | only `<stdint.h>`, `<stdbool.h>`, `<stddef.h>` | `printf`, `malloc`, files, `double`, open-tick, the plant |
+| `sim/` | what simulates the machine on a PC: plant physics, the `d936la6` plant, the pump, the simulated engine ECU, the bench, the Level 2 plant (`l2/`), the oracle's observables (`accept/`) | `portable/`, open-tick's core, the C library | sockets, an OS, firmware HALs |
+| `platforms/` | thin glue per target: `host/` (in-memory runners), `linux-socketcan/` (bus and hard-run programs), `stm32g4/` (the board's firmware) | everything above, and open-tick's host side | control logic, physics |
+
+`portable/` never uses open-tick, because firmware must not depend on a host library. It uses `float`, because the STM32G431's FPU is single precision and `double` there is slow software. `sim/` uses `double`, because precision on a PC is free.
+
+## The pieces, and why each is separate
+
+- **The plant** (`sim/core`, `sim/plants/d936la6`) is physics only.
+  - It has two states, crankshaft speed and turbo boost; coolant and oil are placeholders.
+  - It never starts itself: the first prototype had an idle governor hidden inside the plant, so the engine spun up to about 700 rpm with no fuel. "The plant must respond; an ECU must decide."
+  - Its torque table is **brake** torque, and indicated torque = brake + friction. The prototype had subtracted friction twice and made about 207 kW instead of the class's ~240 kW.
+  - Every parameter has its provenance in [docs/parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/parameters.md).
+- **The simulated engine ECU** (`sim/engine_ecu`): starter, idle and PI speed governor, TSC1 handling with timeout, overspeed trip, stall. At Level 1 it is part of the simulated world; at Level 2 the DUT replaces it.
+- **The hydraulic pump** (`sim/loads`): a load-sensing hoist pump. The **controller** drives it, not the scenario, because on a real crane energy management sits between the lever and the pump.
+- **The bench** (`sim/runtime`): the machine as seen from the bus. `oc_bench_rx()` takes a frame from the DUT; `oc_bench_step()` advances 10 ms and returns the frames the machine sends. The same code runs in the tests and in every runner.
+- **The reference machine controller** (`portable/machine_ctrl`): WAIT_ENGINE → RUN → FAULT. FAULT latches until a fault-reset press. It checks that the engine actually honours it (EEC1 SPN 1483), sends TSC1 with counter and checksum, limps home on an amber lamp, and reports its own DM1.
+- **The reference engine ECU** (`portable/engine_ecu`, v0.4): the wheel logic in the capture interrupt and the governor in the main loop. See [Engine basics](../concepts/engine-basics.md).
+- **The Level 2 plant and loop** (`sim/l2`): the crank angle from the bridge's own accumulator, fuel by cylinder from captured pulses, misfires, and a model of the bridge for the in-memory loop.
+
+## Where to start reading the code
+
+1. `scenarios/hoist_step.csv` and `scenarios/hoist_step.accept.csv`: what a run is.
+2. `sim/runtime/src/bench.c`: how the machine meets the bus.
+3. `portable/machine_ctrl/src/machine_ctrl.c`: the reference controller, a few hundred lines of plain C.
+4. `sim/core` and `sim/engine_ecu`: the physics and the engine's logic.
+5. For Level 2: `portable/engine_ecu/src/ecu.c`, then `sim/l2/`, then `platforms/stm32g4/ecu/main.c`.
+
+## The checks that guard it
+
+Every one runs in CI unless marked. The full list is in the [README](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md):
+
+- `ctest`: unit, closed-loop and acceptance tests, with gcc and clang, Debug and Release, warnings as errors, plus sanitizers. Tests use a `CHECK` macro, never `assert`, which vanishes in Release builds.
+- `tools/check_portable.sh`: `portable/` built for Cortex-M4F; no foreign symbols except `memcpy`, `memmove`, `memset`, `memcmp`; a **stack budget by call graph** (`tools/stack_budget.py`, at most 1024 B on any path).
+- `tools/check_misra.sh`: cppcheck's MISRA addon on `portable/` against a baseline. Every finding kept is a documented deviation ([docs/misra_deviations.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/misra_deviations.md)). MISRA-*oriented*, not compliant.
+- `tools/mutation_check.sh` and `tools/accept_mutants.sh`: the tests and the acceptance suite must catch deliberate bugs.
+- `tools/check_requirements.py`: every safety requirement SR-1…SR-14 in [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/safety.md) is cited by a test, and every citation exists.
+- `tools/compare_traces.sh` (job `traces`): every scenario's trace byte for byte against the pull request's base. A change on purpose carries the label `behaviour-change`.
+- `tools/check_dbc.sh`: `open-crank.dbc` against the encoders.
+- `tools/wireviz.sh --check` (job `wiring`): the Level 2 harness diagrams against the pin tables and open-tick's pin file.
+- The firmware (job `firmware`): every STM32 build with the pinned Arm toolchain. ST's CMSIS and HAL are fetched at pinned versions, never copied in, and no CubeMX-generated code is allowed.
+- **Not in CI** (they need a board): `tools/board/*`. See [The bench](the-bench.md).
+
+## Releases
+
+| Version | What it added |
+|---|---|
+| v0.1, v0.1.1 | the Level 1 SIL vertical slice; MISRA-oriented checks and stack usage |
+| v0.2 | the reference board on a real CAN bus |
+| v0.2.1 | the acceptance suite over the bus |
+| v0.2.2 | board automation: one command builds, programs and tests the board |
+| v0.3.1 | robustness: transport faults, the TSC1 checksum, the watchdog, the engine's DM1 and limp-home, thirteen safety requirements traced (no v0.3.0 was tagged) |
+| v0.3.2 | frame logs and the DBC |
+| v0.3.3 | the controller's own DM1; the Level 2 harness checked wire by wire |
+| v0.4.0 | Level 2: your firmware as the engine ECU, in a closed loop on the board |
+
+The story behind each is in the history pages *(being written)*. The plan ahead is in its [ROADMAP](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ROADMAP.md).
+
+## Check yourself
+
+<details markdown="1"><summary>1. Why is the simulated engine ECU in `sim/` but the reference engine ECU in `portable/`?</summary>
+
+At Level 1 the engine is part of the simulated world, host code in `double`. At Level 2 the engine ECU is the device under test: its reference logic must run on the board, so it lives in `portable/`, in `float`, with no I/O.
+</details>
+
+<details markdown="1"><summary>2. A contributor adds `#include <stdio.h>` to `machine_ctrl.c` for debugging. What catches it?</summary>
+
+`tools/check_portable.sh`: only three standard headers are allowed in `portable/`, and the Cortex-M4F link must need nothing but the four `mem*` functions.
+</details>
+
+<details markdown="1"><summary>3. A refactor of `bench.c` changes one scenario's trace by one bit. What happens to the pull request?</summary>
+
+The CI job `traces` fails: every trace is compared byte for byte against the base branch. If the change is intended, the pull request says so with the `behaviour-change` label and shows the difference.
+</details>
+
+<details markdown="1"><summary>4. Why does the reference controller drive the pump rather than the scenario?</summary>
+
+On a real crane the machine controller sits between the lever and the pump; that is where energy management happens. If the scenario drove the pump, the controller could never influence its own load.
+</details>
+
+**Sources:** open-crank [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md) §2–§7, [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ROADMAP.md).

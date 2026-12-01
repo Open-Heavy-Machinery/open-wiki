@@ -1,0 +1,122 @@
+# CAN and J1939
+
+Level 1 is all about one bus. This page explains enough of CAN and of SAE J1939 to read open-crank's [bus contract](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/bus-interface.md), which remains the reference for every byte.
+
+## CAN in five facts
+
+1. **A shared pair of wires.** Every node on a CAN bus hears every frame. There is no master and no addressing in the hardware: a frame has an **identifier**, and each node decides what to keep.
+2. **The identifier is also the priority.** When two nodes start at once, the lower identifier wins arbitration bit by bit, without corrupting anything. J1939 uses this: urgent messages get low priority numbers.
+3. **A frame carries up to 8 data bytes** (classical CAN; CAN FD carries up to 64, and open-tick supports it, but J1939 here is classical). Identifiers are 11 bits ("standard") or 29 bits ("extended"); J1939 uses 29.
+4. **The hardware checks integrity.** Every frame has a 15-bit CRC, and a node that sees an error destroys the frame for everyone. A node that keeps causing errors goes **bus-off** and stops transmitting. That CRC protects the wire, not the content: a frame can be wrong before it reaches the wire. This is why J1939 adds its own checksum to some messages, as shown below.
+5. **The bit rate is fixed per bus.** J1939's physical layer (J1939-11) runs at **250 kbit/s**. Every node must sample each bit at the same point. open-crank's board samples at 87.5 %, the usual choice for J1939, which replaced an 80 % first setting in v0.2.
+
+On Linux, **SocketCAN** makes a CAN interface look like a network socket. `vcan0` is a virtual bus with no wires, and `can0` is a real one through a USB-CAN adapter. open-crank's programs work on both unchanged. This is how the same controller runs in CI and on the bench.
+
+## J1939: a language on top of CAN
+
+SAE J1939 is the standard that trucks, construction machines and many industrial engines use on CAN. It is a paywalled standard: open-crank ships no text from it, and its layouts are "original work from public sources", to be checked against your own copy.
+
+**The 29-bit identifier is split into fields:**
+
+| Field | Meaning | Example: TSC1 from the controller to the engine, `0x0C000027` |
+|---|---|---|
+| priority (3 bits) | 0 is most urgent | 3 |
+| **PGN** (parameter group number) | which message this is | 0 (TSC1) |
+| destination (for some PGNs) | who it is for | `0x00`, the engine |
+| **SA** (source address) | who sent it | `0x27`, the machine controller |
+
+- A **PGN** names a message type.
+- An **SPN** (suspect parameter number) names one quantity inside it. Engine speed, for example, is SPN 190, two bytes at 0.125 rpm per bit in EEC1.
+- A one-byte value of `0xFB`–`0xFF`, or a two-byte value above `0xFAFF`, means "error" or "not available", not a number.
+
+**The addresses on open-crank's bus:**
+
+| Node | Address | Sends |
+|---|---|---|
+| engine (simulated engine ECU) | `0x00` | EEC1 every 10 ms, EFL/P1 every 500 ms, ET1 every 1000 ms, DM1 |
+| machine controller (the device under test at Level 1) | `0x27` | TSC1 every 10 ms, OC_PUMP_CMD, its own DM1 |
+| bench (the operator panel) | `0xFC` | OC_OPERATOR every 20 ms |
+
+`0x27` was chosen over `0x03`, the first prototype's choice, because `0x03` is the preferred address of a transmission. Choices like this are recorded in open-crank's [ARCHITECTURE.md §4.4](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md).
+
+## The messages that matter
+
+**TSC1 (Torque/Speed Control 1, PGN 0): "engine, run at this speed".**
+
+- The controller sends it every 10 ms while it wants control.
+- Byte 0 holds the **override control mode**: `00` disabled (the engine governs itself, at low idle), `01` speed control.
+- Bytes 1–2 hold the requested speed.
+- If no TSC1 arrives for 200 ms, the engine drops the request and returns to idle. This is why, in this project, **silence counts as releasing**.
+
+**EEC1 (Electronic Engine Controller 1, PGN 61444): "here is what I am doing".**
+
+- Engine speed and torque, every 10 ms.
+- Byte 5 holds **SPN 1483, the address of whoever controls the engine now**.
+- The reference controller checks it: sending TSC1 is not the same as being in control. Frames can be lost, or the engine can refuse. A controller that does not see its own address there within 500 ms faults (safety requirement SR-5).
+
+**ET1 and EFL/P1:** coolant temperature and oil pressure, slower.
+
+**DM1 (Diagnostic Message 1, PGN 65226): "these faults are active".**
+
+- Four lamps (malfunction, **red stop**, **amber warning**, protect) and a list of trouble codes, each an SPN and an **FMI** (failure mode identifier).
+- In open-crank, the engine reports low oil pressure (SPN 100, FMI 1) with the red stop lamp, and high coolant temperature (SPN 110, FMI 16) with the amber lamp.
+- A controller must release on red and **limp home** on amber: at most 1200 rpm and 50 % pump.
+- Since v0.3.3, the controller reports its own fault as a DM1 too. It uses a proprietary SPN, 520192 + the fault number.
+
+**BAM (Broadcast Announce Message): a message longer than 8 bytes.**
+
+- A DM1 with two codes is 10 bytes, so it travels in pieces (J1939-21's transport protocol).
+- First a TP.CM frame announces the size and the PGN.
+- Then TP.DT frames, 50 ms apart, carry 7 bytes each with a sequence number.
+- The receiver reassembles them, and drops the message if a piece is out of order or later than 750 ms.
+- A DBC file cannot describe this, which is why open-rig reassembles BAM itself.
+
+**Two messages that are not J1939.** `OC_OPERATOR` (PGN `0xFF20`) and `OC_PUMP_CMD` (`0xFF21`) are open-crank's own, in J1939's proprietary range. The operator's lever and the pump's solenoid are on the bus because a controller on a real board sees nothing else: if operator input came from a command line, the board could never receive it.
+
+## The checksum that a corrupted byte taught
+
+The CAN CRC protects the wire, not the content. Before open-crank v0.3.1, a TSC1 whose speed byte was corrupted after the CRC had been computed reached the engine as a valid request. In the scenario built to show it, the engine went to **2194.6 rpm against a 2100 rpm target**, and the controller stayed in RUN, unaware (finding F-10, told in the history pages).
+
+The fix is J1939-71's **message counter and checksum**, in TSC1's last byte:
+
+- the **counter** (SPN 4206) goes up by one on every frame, 15 wrapping to 0;
+- the **checksum** (SPN 4207) is `((sum >> 4) + sum) & 0x0F`, over data bytes 0–6, the counter and the four bytes of the identifier.
+
+**The engine refuses a frame with a wrong checksum, or one that repeats the last counter.** A counter that *jumps* is accepted: frames lost on the way make it jump, and losing frames is not corruption. With the checksum, the engine refuses every corrupted TSC1 as if it were lost: in the closed-loop test it stays below 1600 rpm, and the controller faults because the engine stops honouring it (SR-5). Every TSC1 must carry it (SR-10, criterion G3), so a controller written before v0.3.1 fails today's suite.
+
+## The bus dictionary: a DBC
+
+A **DBC** file is the industry's machine-readable description of a bus: every message, signal, scale and period. open-crank ships [`open-crank.dbc`](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/open-crank.dbc) since v0.3.2.
+
+- **The DBC is a copy, and the contract is still `bus-interface.md`.** CI checks that the two agree: it encodes frames with open-crank's own encoders and decodes them with the DBC (cantools), signal by signal.
+- It also checks that nine deliberate errors in the DBC are caught.
+- open-rig reads the same DBC to decode a run's frames.
+
+## Check yourself
+
+<details markdown="1"><summary>1. Two nodes start sending at the same instant. What happens?</summary>
+
+Arbitration: the frame with the lower identifier wins, bit by bit, and the other node backs off and retries. Nothing is corrupted. In J1939 the priority field is the top of the identifier, so a lower priority number wins.
+</details>
+
+<details markdown="1"><summary>2. The controller sends TSC1 every 10 ms. Is it in control of the engine?</summary>
+
+Not necessarily. The engine might refuse, or the frames might be lost. The controller knows it is in control only when EEC1's SPN 1483 shows its own address (`0x27`). The reference controller faults if that does not happen within 500 ms (SR-5).
+</details>
+
+<details markdown="1"><summary>3. Why does the engine accept a TSC1 whose counter jumps from 3 to 6, but refuse one that repeats 3?</summary>
+
+A jump means frames were lost on the way, which the request timeout already handles. A repeat means a frozen sender or a replayed frame, so the content cannot be trusted.
+</details>
+
+<details markdown="1"><summary>4. Why is a DM1 with two trouble codes sent as a BAM?</summary>
+
+Two lamps bytes plus two 4-byte codes make 10 bytes, more than a CAN frame's 8. J1939-21's broadcast transport splits it into a TP.CM announcement and TP.DT pieces 50 ms apart.
+</details>
+
+<details markdown="1"><summary>5. Why are the operator's lever and the pump command on the bus at all?</summary>
+
+So that a controller on a real board, which sees only the bus, receives its inputs and drives its load exactly as on a laptop. They are open-crank's own messages (`OC_*`), not J1939.
+</details>
+
+**Sources:** open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/bus-interface.md), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/safety.md) (SR-5, SR-10, SR-12, SR-13), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md) §4.4; open-crank #35 (TSC1 counter and checksum), #38 (DM1 over BAM), #40 (the DBC), #43 (the controller's DM1).

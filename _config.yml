@@ -1,0 +1,26 @@
+# GitHub Pages builds this site with Jekyll. Every page is Markdown; the one
+# layout and the stylesheet are local. No remote theme, no external requests.
+title: Open Heavy Machinery wiki
+description: How the Open Heavy Machinery projects work, how they came to be, and why.
+baseurl: /open-wiki
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+plugins:
+  - jekyll-relative-links
+  - jekyll-readme-index
+  - jekyll-titles-from-headings
+relative_links:
+  enabled: true
+  collections: false
+titles_from_headings:
+  strip_title: false
+exclude:
+  - tools/
+  - LICENSE

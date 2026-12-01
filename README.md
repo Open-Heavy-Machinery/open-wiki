@@ -1,2 +1,61 @@
-# open-wiki
-Temporary placeholder 
+# Open Heavy Machinery wiki
+
+How the [Open Heavy Machinery](https://open-heavy-machinery.github.io) projects fit together, how they came to be, and why they are the way they are.
+
+The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
+
+- the system as a whole;
+- the ideas you need to read it;
+- the story of how it was built: what was tried, what broke and what each failure changed.
+
+**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (`v0.4.0`), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
+
+**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28).** Anything marked *(planned)* does not exist yet.
+
+## Three ways to read it
+
+**A 30-minute tour.** Start with [The big picture](big-picture.md). Then read the two concept pages that everything else leans on: [Time, SIL and HIL](concepts/time-sil-hil.md) and [The oracle](concepts/oracle-and-criteria.md).
+
+**By component.** You want to change something, or understand one repository:
+
+- [open-crank](components/open-crank.md), the engine;
+- [open-tick](components/open-tick.md), the core;
+- [open-rig](components/open-rig.md), the viewer;
+- [The bench](components/the-bench.md), the hardware on the desk.
+
+**By concept.** Each of these explains one idea from the ground up, with the project's own examples:
+
+| Page | What it explains |
+|---|---|
+| [CAN and J1939](concepts/can-and-j1939.md) | the bus and the language the engine speaks: PGNs, TSC1, EEC1, DM1, BAM, the checksum |
+| [Time, SIL and HIL](concepts/time-sil-hil.md) | why simulated time never reads a clock, the four drivers, Level 1 and Level 2 |
+| [The oracle](concepts/oracle-and-criteria.md) | scenarios as data, criteria, verdicts, traces and frame logs, and why mutants prove the tests |
+| [Engine basics](concepts/engine-basics.md) | the 60−2 wheel, the cam, synchronisation, injection windows, the governor |
+| [The bridge](concepts/the-bridge.md) | the Tang Nano 20K, the look-ahead H, clock mapping, the fidelity contract |
+
+Unknown words: the [Glossary](glossary.md).
+
+## How every page is built
+
+- It explains one thing, with links to where that thing is specified.
+- It ends with **Check yourself**: a few questions, each answer folded under it. If you can answer them without opening the fold, you have the page.
+- Last, a **Sources** line names the documents and pull requests the page relies on.
+
+## Checks
+
+`tools/check_wiki.py` runs in CI on every pull request. It checks:
+
+- every relative link and anchor;
+- that every link into another repository names a tag;
+- that no page carries a local path, a machine name or a serial number;
+- that every page has its "Check yourself" and "Sources".
+
+A second CI job builds the site the way GitHub Pages does.
+
+```sh
+python3 tools/check_wiki.py
+```
+
+## Licence
+
+Apache-2.0, as every Open Heavy Machinery repository.

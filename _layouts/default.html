@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ site.description }}">
+<link rel="stylesheet" href="{{ '/assets/wiki.css' | relative_url }}">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <nav class="wrap" aria-label="Wiki">
+    <a class="brand" href="{{ '/' | relative_url }}">OHM wiki</a>
+    <a href="{{ '/big-picture.html' | relative_url }}">Big picture</a>
+    <a href="{{ '/concepts/' | relative_url }}">Concepts</a>
+    <a href="{{ '/components/' | relative_url }}">Components</a>
+    <a href="{{ '/glossary.html' | relative_url }}">Glossary</a>
+    <a href="https://open-heavy-machinery.github.io">Website</a>
+  </nav>
+</header>
+<main id="main" class="wrap prose">
+{{ content }}
+</main>
+<footer class="wrap foot">
+  <p>Open Heavy Machinery wiki · Apache-2.0 · <a href="https://github.com/Open-Heavy-Machinery/open-wiki/blob/main/{{ page.path }}">this page's source</a></p>
+</footer>
+</body>
+</html>
