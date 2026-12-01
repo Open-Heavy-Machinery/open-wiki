@@ -1,0 +1,47 @@
+# History
+
+How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board: eleven days, 2026-11-18 to 28. Each chapter tells one era the same way:
+
+- the problem;
+- what was decided, and why;
+- what broke;
+- where it ended.
+
+The ideas themselves are explained in the [concept pages](../concepts/); here is how they were reached.
+
+| Chapter | Dates | Releases | In one line |
+|---|---|---|---|
+| [1. Origins](01-origins.md) | 11-18 to 20 | open-crank v0.1, v0.1.1; open-tick v0.1.0 | a prototype's mistakes become the founding rules; everything that is not the engine becomes open-tick |
+| [2. A board on the bus](02-board-on-the-bus.md) | 11-21, 22 | open-crank v0.2 | the controller runs unchanged on an STM32; tolerances decided before comparing |
+| [3. The oracle](03-the-oracle.md) | 11-22 to 24 | open-crank v0.2.1; open-tick v0.2.0 | grade any controller by its frames alone, and prove the grader has teeth |
+| [4. Automation and verdicts](04-automation-and-verdicts.md) | 11-24, 25 | open-crank v0.2.2; open-tick v0.2.1; open-rig v0.2 | one command tests a board; failures are drawn on the plot |
+| [5. Faults and safety](05-faults-and-safety.md) | 11-25 | open-tick v0.3.0; open-crank v0.3.1 | realistic transport faults, a written safe state, a checksum that one corrupted byte made necessary |
+| [6. The bus view](06-the-bus-view.md) | 11-26, 27 | open-tick v0.3.1; open-crank v0.3.2, v0.3.3; open-rig v0.3 | every frame of a run with two times that are never confused |
+| [7. The bridge](07-the-bridge.md) | 11-26 to 28 | open-tick v0.4.0-beta.1 | measure a USB link first, then design around its 6 ms |
+| [8. Level 2](08-level-2.md) | 11-27, 28 | open-crank v0.4.0; open-tick v0.4.0 | the NUCLEO as the engine ECU, in a closed loop, 29 of 29 criteria |
+| [9. What comes next](09-whats-next.md) | — | *(planned)* | two engines, profiles, a marine two-stroke, power management |
+
+The decisions that run through every chapter, and the ones that were reversed, are collected in [Key decisions](../decisions.md).
+
+## A timeline
+
+```
+11-18  open-crank's first sentence; three layers; the decision test; v0.1 tagged
+11-19  open-tick extracted (6/6 traces byte-identical); the pull rule; the Tang chosen for v0.4
+11-20  MISRA-oriented check, stack usage: v0.1.1; open-rig's first page
+11-21  the controller runs unchanged on a NUCLEO-G431KB on a real CAN bus
+11-22  round trip measured; tolerances; 3/3 PASS; stack by call graph; v0.2
+11-23  the acceptance suite and its mutants; "released" redefined; v0.2.1; the oracle moves: open-tick v0.2.0
+11-24  firmware built in CI; bench.sh; v0.2.2; verdict files: open-tick v0.2.1
+11-25  link faults (open-tick v0.3.0); SR-1..13; TSC1 checksum; watchdog; DM1 and BAM: v0.3.1
+11-26  frame logs and the DBC (open-tick v0.3.1, open-crank v0.3.2, open-rig v0.3);
+       Tang spike 1 and 2; the bridge designed; protocol, codec, gateware
+11-27  the hard driver on the board; the asymmetric link; the harness wired and checked
+11-28  fidelity checker; open-tick v0.4.0-beta.1; open-crank v0.3.3;
+       Level 2 designed and built in seven PRs; the closed loop on the board;
+       open-tick v0.4.0 and open-crank v0.4.0
+```
+
+## Where this story comes from
+
+The public pull requests and the repositories' ROADMAPs, CHANGELOGs and measurements are the primary record, and every chapter links to them. The reasons behind decisions, and the failures in the "What broke" sections, also come from the project's own decision log and findings log, which are kept by the maintainer. Findings are cited as F-n, as they are in open-tick's [bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md).

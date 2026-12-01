@@ -33,6 +33,8 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 | [Engine basics](concepts/engine-basics.md) | the 60−2 wheel, the cam, synchronisation, injection windows, the governor |
 | [The bridge](concepts/the-bridge.md) | the Tang Nano 20K, the look-ahead H, clock mapping, the fidelity contract |
 
+**By history.** How it was built, era by era: [History](history/), and the decisions that run through it: [Key decisions](decisions.md).
+
 Unknown words: the [Glossary](glossary.md).
 
 ## How every page is built
