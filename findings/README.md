@@ -1,0 +1,99 @@
+# Findings
+
+A **finding** is a failure, a known limit or a mistake of the project's own, found while building a milestone. Each one is recorded with:
+
+- what was observed, with its evidence;
+- its cause, when known;
+- the decision it led to;
+- its state.
+
+The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
+
+This is the public catalogue of the 61 findings recorded from 2026-11-22 to 2026-11-28, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+
+**States:**
+
+- *known limit*: lived with, on purpose;
+- *worked around*;
+- *fixed*;
+- *open*;
+- *rule*: it became a working rule.
+
+**"Own"** marks a mistake made while building, as opposed to a property of the hardware or the tools.
+
+## Catalogue
+
+| Id | Date | Where | Finding | Decision | State |
+|---|---|---|---|---|---|
+| F-1 | 11-26 | open-tick v0.4, spike | The Tang Nano 20K's BL616 USB link loses FPGA → host bytes in sustained full duplex, then hangs until unplugged | a host-initiated ping-pong; never both directions busy | known limit |
+| F-2 | 11-26 | open-tick v0.4, spike | The link's round trip is about 6 ms at every baud rate; 3.375 Mbaud does not run | the bridge keeps time; the host sends ahead in batches | known limit |
+| F-3 | 11-26 | open-tick v0.3.1, design | open-crank steps every 10 ms, not 1 ms: the step belongs to the application | formats never assume a step; `step_ns` in the metadata | rule |
+| F-4 | 11-26 | open-tick v0.3.1 | Links are not at the bus boundary, and not every frame passes through one | the application writes the frame log at its bus boundary; links report through `_ex` functions | fixed (spec corrected before code) |
+| F-5 | 11-26 | open-crank, frame logs | The paced loop puts a machine frame on the bus about one step before its `t_s` | documented; `t_s` places frames, `t_bus_s` measures them | known limit |
+| F-6 | 11-26 | open-tick v0.3.1 | Own: a commit carried a `Co-Authored-By` trailer against the project's attribution rule | a new PR with the same tree, no history rewritten; trailers compared before each commit | rule |
+| F-7 | 11-26 | open-rig v0.3 | Own: a README named the wrong corrupted byte (4 instead of 3) | every public number is read from its source before the commit | fixed |
+| F-8 | 11-24 | open-crank v0.2.2 | Own: a commit was pushed to a PR after its merge and never reached `main` | check that a PR is open before every push | rule |
+| F-9 | 11-25 | open-crank v0.3.1 | `main`'s CI went red on one late runner step, every criterion passing | an INVALID scenario is rerun once on `vcan`; a FAIL never | worked around |
+| F-10 | 11-25 | open-crank v0.3.1 | Before the TSC1 checksum, a corrupted speed request drove the engine to 2194.6 rpm and the controller stayed in RUN | TSC1 counter and checksum required (SR-10, G3) | fixed |
+| F-11 | 11-22 | open-crank v0.2 | `mc_step`'s execution time was known only for one build at `-O0` and six scenarios | `bench.sh` reads it over every scenario: 4200 cycles worst | fixed |
+| F-12 | before 11-25 | all | clang 14's AddressSanitizer crashes at random on one development PC's kernel | run it with address randomisation off (`setarch -R`); CI sets its own | worked around |
+| F-13 | 11-26 | open-tick v0.4, spike 2 | One ping-pong exchange of about 6 ms carries at least 448 B each way; spike 1's 64 B was the limit of echo | the protocol's per-exchange budget | known limit |
+| F-14 | 11-26 | open-tick v0.4, spike 2 | The round trip is 0.26–6.2 ms depending on phase: the BL616 forwards on a ~6 ms cycle | exchanges scheduled against the cycle (F-27) | worked around |
+| F-15 | 11-26 | open-tick v0.4, spike 2 | Clock mapping p99 45–85 µs from the lowest-delay samples, drift −6 ppm; good samples come irregularly | low-delay filter and drift tracking; the bound measured per run | open (mostly solved by F-27, F-39) |
+| F-16 | 11-26 | open-tick v0.4, spike 2 | With every CPU busy, H = 8 ms underruns; H = 16 ms holds | H = 16 by default | rule |
+| F-17 | 11-26 | open-tick v0.4, spike 2 | Own: runs read 0 underruns from a counter already saturated at 65 535 | every measured run from a fresh bitstream; no counter trusted near its maximum | rule |
+| F-18 | 11-26 | open-tick v0.4, spike 2 | The BL616 prints a text banner on the FPGA's UART after programming | the host drains it; the parser resynchronises | worked around |
+| F-19 | 11-26 | open-tick v0.4, spike 2 | yosys removed the setpoint FIFO, whose data reached no output, without a warning | the reply echoes the applied setpoint; resource reports checked | rule |
+| F-20 | 11-26 | setup | Own: a board script was run on the PC that has no board, and started installing a toolchain | board scripts run only on the bench PC | rule |
+| F-21 | 11-26 | open-tick v0.4, review | The look-ahead is dead time on the DUT → plant path: mean speed faithful, per-cylinder dynamics not | accepted and declared in the fidelity contract; a faster link deferred | known limit |
+| F-22 | 11-26 | open-crank v0.4, review | The NUCLEO runs on its HSI: −2658 ppm, so as an ECU it reads 1500 rpm about 4 rpm high | keep the HSI, declare the bias; a crystal deferred | known limit |
+| F-23 | 11-26 | open-tick v0.4, spike 2 | Own: a repeated measurement did not record its USB topology; the board was behind a hub | every link measurement records its USB path; the hub made no difference | rule |
+| F-24 | 11-26 | open-tick v0.4, spike 2 | Own: two numbers of a write-up did not match their reports, and two results had no script | published numbers come from reports; analyses are scripts | fixed |
+| F-25 | 11-26 | open-tick v0.4, spec | Own: the first recommended crank encoding gave only 0.754 rpm per step | a 48-bit accumulator; compute resolution before recommending | fixed |
+| F-26 | 11-26 | open-tick v0.4, spec | The spec gave error replies to three message types that have no error field | an exchange reply carries the error; the codec is written with the spec | fixed |
+| F-27 | 11-26 | open-tick v0.4, step 3 | The link is asymmetric: only replies wait for a forwarding instant every 5 999.3 µs; the first estimator looked at the wrong direction | the cycle estimated from replies; one exchange per cycle | worked around |
+| F-28 | 11-26 | open-tick v0.4, step 3 | Setpoints aimed with the symmetric clock offset arrived three steps late | aimed from the fast direction; the published bound stays symmetric | fixed |
+| F-29 | 11-26 | open-tick v0.4, step 3 | Own: the scheduling lead left out the bytes' time on the wire (3.33 µs per byte) | lead = margin + wire time | fixed |
+| F-30 | 11-26 | open-tick v0.4, step 3 | Own: the first timing campaign ran while the PC compiled: 17.9 % underruns against 0.047 % | nothing else runs during a timing measurement | rule |
+| F-31 | 11-26 | open-tick v0.4, CI | A hash-pinned pip lock does not pin the interpreter; the runner's newer Python had no wheels | Python pinned in CI; the installer checks the range | fixed |
+| F-32 | 11-26 | open-tick v0.4, CI | CI's newer clang flags enum-with-double arithmetic the local one does not | CI's compilers are the reference | rule |
+| F-33 | 11-26 | open-tick v0.4, step 3 | With every CPU busy, a normal-priority sender wakes about 2 ms late (p99) | H = 16 kept; real-time scheduling deferred | known limit |
+| F-34 | 11-26 | open-tick v0.4 | Two surviving mutants: one real (two simulated UARTs share a perfect clock), one equivalent | a skewed-clock test; every survivor classified with its reason | rule |
+| F-35 | 11-27 | open-tick v0.4 | Own: a mutation tried by hand on an untracked file was not undone by `git checkout` | never mutate the working tree; mutate a scratch copy | rule |
+| F-36 | 11-27 | open-tick v0.4 | Own: a flaky test check, and a surviving mutant showing no test made the bridge apply a wrong setpoint | the check fixed; the fake bridge can apply a wrong setpoint | fixed |
+| F-37 | 11-27 | open-tick v0.4 | The CAN send error is not covered by the clock-mapping bound (1.41 ms against 447 µs in CI) | a separate, measured CAN send budget | known limit |
+| F-38 | 11-27 | open-tick v0.4 | Own: a PR heading in Spanish, copied from the project's instructions | PR text entirely in English | fixed |
+| F-39 | 11-27 | open-tick v0.4, board | REALTIME → MONOTONIC measured 19.3 µs against 10: one interrupted sample sets the run's bound | wide samples retried, then dropped: 1.4 µs quiet, 0.2 µs loaded | fixed |
+| F-40 | 11-27 | open-tick v0.4 | A test failed about 1 run in 8: its 2 µs check was tighter than the fit it checked | 20 µs; a mutation count is only as good as the suite's stability | fixed |
+| F-41 | 11-27 | open-tick v0.4, board | One CAN frame in 6000 was 2.68 ms late with no late send planned; it recurred | logging each frame's send delay proposed | open |
+| F-42 | 11-27 | open-tick, CI | The mutation job took 43 minutes | stop at the first failing test, four shards, skip docs-only PRs | fixed |
+| F-43 | 11-27 | process | Own: documents cited a commit that never existed | every SHA is copied from live `git` or `gh` output | rule |
+| F-44 | 11-27 | open-crank v0.4, wiring | Own: the full pin table lived only in scratch notes that are emptied; it was recovered from the maintainer's copy | nothing a later step needs stays in scratch notes | rule |
+| F-45 | 11-27 | open-tick v0.4, board | Under full load the clock mapping's bound reached 1469 µs against 500 µs; when and why is unknown | reported; logging the bound over time proposed | open |
+| F-46 | 11-27 | open-crank v0.4, wiring | Two injector wires were wrong; the software harness check named both by their pulse widths | width signatures in every harness check | fixed |
+| F-47 | 11-27 | process | Own: a game was using about 1.5 CPUs before a timing run | check for any CPU user before measuring | rule |
+| F-48 | 11-27 | open-tick | Own: a worktree re-used for a new branch; a stale checksum line | a new branch gets a new worktree; evidence hashed last | fixed |
+| F-49 | 11-28 | open-crank v0.4 | The NUCLEO's HSI has about 200 ppm of short-term frequency noise | declared as the crank's jitter, 520 ns | known limit |
+| F-50 | 11-28 | open-crank v0.4 | Own: "sync within 3 revolutions" was reasoned for the typical case; the worst was 3.4 | the cam remembered while counting; every bound gets a worst-case test | fixed |
+| F-51 | 11-28 | open-crank v0.4 | Own: `memcmp` on a struct with padding passed with gcc and clang, failed under the sanitizer | compare field by field; run the sanitizer locally | fixed |
+| F-52 | 11-28 | open-crank v0.4 | Graphviz's `.svg` differs between machines (fonts) | CI compares the `.gv` by bytes and the `.svg` by content | worked around |
+| F-53 | 11-28 | process | Own: a worktree created inside the maintainer's checkout, from a relative path | absolute paths for worktrees | fixed |
+| F-54 | 11-28 | open-crank v0.4 | The ST-LINK's serial port replays output from before it was opened | tools judge only lines inside their run's window | worked around |
+| F-55 | 11-28 | open-crank v0.4, closed loop | The DUT-to-plant delay was declared 17.3 ms; the board showed 29–30 ms | (H + 1) × step + 2 × cycle + round trip = 31.2 ms; limits re-derived | fixed |
+| F-56 | 11-28 | open-tick v0.4.0 | A 600 µs margin is too little for replies that carry captures | default margin 1200 µs | fixed |
+| F-57 | 11-28 | open-tick v0.4.0 | The first exchange after the start gave way to a CAN frame: one underrun per run | the first exchange never gives way | fixed |
+| F-58 | 11-28 | open-tick v0.4.0 | The BL616 resets its USB about every 15 minutes of hard runs | the abort's cause recorded, one retry; power management ruled out | open |
+| F-59 | 11-28 | open-tick v0.4.0 | About one 1 ms hard run in four ends degraded (3–4 underruns) from a late wake-up | documented; retry once; real-time scheduling or H = 20 proposed | known limit |
+| F-60 | 11-28 | open-tick v0.4.0 | Own: the capture lag counted the stop's hold setpoints (44 ms against 30) | measured against the application's steps, with a test and a mutation | fixed |
+| F-61 | 11-28 | open-crank v0.4 | The ECU's injections are a constant 265 ns late | none needed: 0.004° against a 0.1° budget | known limit |
+
+## By the numbers
+
+Of the 61:
+
+- **21 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55) are errors in a specification or a design;
+- most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
+
+**Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
+
+**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 28); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).

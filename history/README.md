@@ -44,4 +44,4 @@ The decisions that run through every chapter, and the ones that were reversed, a
 
 ## Where this story comes from
 
-The public pull requests and the repositories' ROADMAPs, CHANGELOGs and measurements are the primary record, and every chapter links to them. The reasons behind decisions, and the failures in the "What broke" sections, also come from the project's own decision log and findings log, which are kept by the maintainer. Findings are cited as F-n, as they are in open-tick's [bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md).
+The public pull requests and the repositories' ROADMAPs, CHANGELOGs and measurements are the primary record, and every chapter links to them. The reasons behind decisions, and the failures in the "What broke" sections, also come from the project's own decision log and findings log, which are kept by the maintainer. Findings are cited as F-n (the public [catalogue](../findings/README.md)), as they are in open-tick's [bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md).

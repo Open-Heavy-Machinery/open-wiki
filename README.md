@@ -6,7 +6,8 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 
 - the system as a whole;
 - the ideas you need to read it;
-- the story of how it was built: what was tried, what broke and what each failure changed.
+- the story of how it was built: what was tried, what broke and what each failure changed;
+- how a maintainer and an AI agent built it together.
 
 **It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (`v0.4.0`), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
 
@@ -34,6 +35,8 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 | [The bridge](concepts/the-bridge.md) | the Tang Nano 20K, the look-ahead H, clock mapping, the fidelity contract |
 
 **By history.** How it was built, era by era: [History](history/), and the decisions that run through it: [Key decisions](decisions.md).
+
+**By failure.** What broke and what it taught: [Findings](findings/) and [War stories](findings/war-stories.md). How the projects were built with an AI agent, and what kept it honest: [How it was built](how-it-was-built.md).
 
 Unknown words: the [Glossary](glossary.md).
 
