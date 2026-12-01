@@ -1,0 +1,120 @@
+# Key decisions
+
+The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D19 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
+
+## How decisions are made
+
+- **The decision test**, from day one:
+  1. Is it closer to real firmware?
+  2. Does it work on any board, or only on mine?
+  3. Is it cheap to undo?
+- **A proposal comes with a recommendation**, and the maintainer decides. Where a design leaves a choice open, it is asked before building, not discovered in review.
+- **A design is checked against the real code** before it is called checked. Several entries below were corrected that way.
+
+## The decisions
+
+### The shape of the project
+
+| Decision | Why | Chapter |
+|---|---|---|
+| Physics in the plant, decisions in a separate engine ECU | a plant that helps hides whether the controller kept the engine alive | [1](history/01-origins.md) |
+| Three zones, one-way dependencies, enforced in CI (`portable/`, `sim/`, `platforms/`) | the same control source must build for a board; without a rule it drifts into a Linux program | [1](history/01-origins.md) |
+| The machine owns simulated time; drivers advance it | fast deterministic CI, and lockstep with an emulator | [1](history/01-origins.md) |
+| Scenarios and criteria are data, not code | one file runs in tests, on `vcan`, on the board, on the pins | [1](history/01-origins.md), [3](history/03-the-oracle.md) |
+| Everything not about the engine moves into open-tick; **open-tick never depends on anyone** | a second machine must not rewrite it; a core that includes an application is no longer a core | [1](history/01-origins.md), [3](history/03-the-oracle.md) |
+| **The pull rule:** open-tick builds only what an application's current milestone needs | no speculative framework | [1](history/01-origins.md) |
+| open-tick counts time in `uint64_t` nanoseconds | bridges timestamp edges in tens of ns; the formats need not change when they arrive | [1](history/01-origins.md), [3](history/03-the-oracle.md) |
+| Moving code must not move behaviour: traces byte for byte in CI | a refactor that changes a trace by one bit is wrong, unless it says so (`behaviour-change`) | [1](history/01-origins.md) |
+
+### Grading
+
+| Decision | Why | Chapter |
+|---|---|---|
+| The oracle sees only the DUT's frames; times come from scenario events | it grades what any device does, not what the simulated engine says | [3](history/03-the-oracle.md) |
+| Grade the safe outcome, not the style; silence counts as releasing | a suite for any controller, not a copy of the reference | [3](history/03-the-oracle.md) |
+| Mutants prove the criteria bite; a survivor is a written, approved exception | an oracle that sees nothing passes the reference too | [3](history/03-the-oracle.md) |
+| A late run is INVALID, rerun once in CI; a FAIL is never rerun | a late run was not graded on its scenario; a failure is a verdict | [3](history/03-the-oracle.md), [5](history/05-faults-and-safety.md) |
+| Verdicts in a separate file, from the same state as the report | they can never disagree, and the trace format stays unchanged | [4](history/04-automation-and-verdicts.md) |
+
+### The board
+
+| Decision | Why | Chapter |
+|---|---|---|
+| Board-vs-SIL tolerances by judgment, written before comparing (±30 ms) | delay shifts events, not amplitudes | [2](history/02-board-on-the-bus.md) |
+| Firmware built in CI from the repository; ST's code fetched, never copied; no CubeMX code | reproducible and reviewable, and no copyrighted code in the repository | [4](history/04-automation-and-verdicts.md) |
+| No self-hosted CI runner with the board | a fork's pull request would run code on the maintainer's machine | [4](history/04-automation-and-verdicts.md) |
+| A watchdog reset starts in FAULT (option B) | a restart caused by a hang is a fault like any other | [5](history/05-faults-and-safety.md) |
+| Keep the HSI clock and declare its bias; no soldering | the bias is measured and fits the budgets | [2](history/02-board-on-the-bus.md), [7](history/07-the-bridge.md) |
+
+### The bus
+
+| Decision | Why | Chapter |
+|---|---|---|
+| Link faults keep the CAN CRC; same-id frames never overtake | as on a real bus; it proves the application's checksum covers the data | [5](history/05-faults-and-safety.md) |
+| TSC1 carries J1939-71's counter and checksum; a jump is accepted, a repeat refused | one corrupted byte drove the engine to 2194.6 rpm unnoticed (F-10) | [5](history/05-faults-and-safety.md) |
+| Frame logs with two times; `t_s` sets the axis, `t_bus_s` is a measurement | the two must never be confused once the FPGA joins | [6](history/06-the-bus-view.md) |
+| A DBC as the bus dictionary, the contract still in prose | the industry's format, checked against the encoders | [6](history/06-the-bus-view.md) |
+
+### The bridge and Level 2
+
+| Decision | Why | Chapter |
+|---|---|---|
+| Measure the link first, in spikes, then design | every choice depended on numbers nobody had | [7](history/07-the-bridge.md) |
+| The bridge owns time; the host looks ahead H = 16; host-initiated ping-pong | a 6 ms link against 1 ms steps; full duplex hangs the BL616 | [7](history/07-the-bridge.md) |
+| CAN stays on the host, mapped onto the bridge's clock | a CAN controller in the FPGA means new hardware and far more gateware | [7](history/07-the-bridge.md) |
+| Dead time accepted and declared; mean-speed control only | per-cylinder dynamics would not be faithful through this link | [7](history/07-the-bridge.md), [8](history/08-level-2.md) |
+| The fidelity contract refuses what the bridge does not guarantee, with measured numbers only | a run that cannot be shown faithful is not called faithful | [7](history/07-the-bridge.md) |
+| The plant uses the bridge's own 48-bit accumulator as its angle | no drift, and an exact angle for every injection | [8](history/08-level-2.md) |
+| Injection edges from hardware timers; the ECU's logic in `portable/` | jitter from the timers, not interrupt latency; the same logic in memory and on the board | [8](history/08-level-2.md) |
+| Criteria limits from the model plus 20 %, written before the board run | the board is judged against a prediction | [8](history/08-level-2.md) |
+
+### Process
+
+| Decision | Why | Chapter |
+|---|---|---|
+| Installers, demos and evidence live in the public repositories | people run them from there | [7](history/07-the-bridge.md) |
+
+## Reversed or corrected
+
+Decisions are not sacred. This is what changed, and the reason that changed it.
+
+| First | Then | Because | Chapter |
+|---|---|---|---|
+| CAN sample point at 80 % | 87.5 % (prescaler 17, SJW 5) | the usual recommendation for J1939 at 250 kbit/s | [2](history/02-board-on-the-bus.md) |
+| tolerances from a formal method | engineering judgment, ±30 ms | delay only shifts events in time | [2](history/02-board-on-the-bus.md) |
+| "released" = not in speed control | override mode `00` or silence | a mutant sending speed mode with no speed survived | [3](history/03-the-oracle.md) |
+| mutants on `vcan`, about 13 min | in memory, 0.08 s | deterministic and always available | [3](history/03-the-oracle.md) |
+| the oracle moved as-is, in ms | in `OtkNs` | the only ms API in `core/`, due to break with the bridges | [3](history/03-the-oracle.md) |
+| "reaction times equal to the last board run" | "within one 10 ms step" | the board's and the bench's ticks are not synchronised | [4](history/04-automation-and-verdicts.md) |
+| PRs left as drafts for the maintainer | the agent marks them ready under a checklist | a commit pushed after a merge never reached `main` | [4](history/04-automation-and-verdicts.md) |
+| board code written only by the maintainer | the agent writes `platforms/stm32g4/` | needed to build it in CI and automate the bench | [4](history/04-automation-and-verdicts.md) |
+| `corrupt` always flips the last byte; jitter may reorder | the scenario picks the byte; same-id order kept | flipping TSC1's checksum byte proves nothing; real CAN ordering | [5](history/05-faults-and-safety.md) |
+| the controller's DM1 in v0.3.1 | v0.3.3, one frame, no BAM | MISRA scope, then a re-check: the controller holds one fault | [5](history/05-faults-and-safety.md), [6](history/06-the-bus-view.md) |
+| the frame log written "at the links" | at the application's bus boundary | the code showed links are elsewhere (F-4) | [6](history/06-the-bus-view.md) |
+| analog setpoints every 10 ms | every 1 ms | bandwidth did not require less | [7](history/07-the-bridge.md) |
+| a 32-bit crank accumulator | 48 bits | 0.754 rpm per step was too coarse (F-25) | [7](history/07-the-bridge.md) |
+| H = 12 with the C host | H = 16 kept | 12 held only on a quiet host | [7](history/07-the-bridge.md) |
+| "no release for now" | a release when its reason is good | open-crank had to pin the hard driver at a tag | [7](history/07-the-bridge.md) |
+| a scheduling margin of 600 µs | 1200 µs | replies carrying captures missed the instant (F-56) | [8](history/08-level-2.md) |
+| cam taken only in CRANK | remembered while counting teeth | sync took 3.4 revolutions at worst, not 3 (F-50) | [8](history/08-level-2.md) |
+| DUT-to-plant delay 17.3 ms; dip limit 1227 rpm | 31.2 ms declared, 30 steps modelled; 1207 rpm | the board showed 29–30 ms (F-55) | [8](history/08-level-2.md) |
+| the BL616's resets blamed on USB autosuspend | ruled out, cause unknown | they continued with power management off (F-58) | [8](history/08-level-2.md) |
+
+## Check yourself
+
+<details markdown="1"><summary>1. Name the three questions of the decision test.</summary>
+
+Closer to real firmware? Any board, or only mine? Cheap to undo?
+</details>
+
+<details markdown="1"><summary>2. Pick one reversed decision and say what evidence reversed it.</summary>
+
+For example: the DUT-to-plant delay was declared 17.3 ms, and the board's captures arrived 29–30 ms late (F-55). The declaration became 31.2 ms, the model 30 steps, and the criteria limits were re-derived.
+</details>
+
+<details markdown="1"><summary>3. Why is there no generic plant interface yet?</summary>
+
+With one plant any abstraction is a guess (ARCHITECTURE §9). It will be extracted in v0.6 from what the diesel and the marine two-stroke actually share.
+</details>
+
+**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md) §5; the project's decision log, 2026-11-18 to 28.

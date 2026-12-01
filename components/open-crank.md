@@ -66,7 +66,7 @@ Every one runs in CI unless marked. The full list is in the [README](https://git
 | v0.3.3 | the controller's own DM1; the Level 2 harness checked wire by wire |
 | v0.4.0 | Level 2: your firmware as the engine ECU, in a closed loop on the board |
 
-The story behind each is in the history pages *(being written)*. The plan ahead is in its [ROADMAP](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ROADMAP.md).
+The story behind each is in the [history](../history/). The plan ahead is in its [ROADMAP](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ROADMAP.md).
 
 ## Check yourself
 
