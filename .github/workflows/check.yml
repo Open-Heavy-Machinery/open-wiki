@@ -1,0 +1,43 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    name: links, privacy, structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: check_wiki.py
+        run: python3 tools/check_wiki.py
+
+  jekyll:
+    name: the site builds as GitHub Pages builds it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: every page became HTML
+        run: |
+          set -e
+          missing=0
+          for md in $(git ls-files '*.md'); do
+            case "$md" in
+              README.md) html=_site/index.html ;;
+              */README.md) html="_site/${md%README.md}index.html" ;;
+              *) html="_site/${md%.md}.html" ;;
+            esac
+            if [ ! -f "$html" ]; then echo "not built: $md -> $html"; missing=1; fi
+          done
+          rel=$(grep -rhoE 'href="[^":]*\.md(#[^"]*)?"' _site --include='*.html' | sort -u || true)
+          if [ -n "$rel" ]; then echo "relative links still point to .md files:"; echo "$rel"; missing=1; fi
+          exit $missing
