@@ -16,7 +16,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **driver** | what decides how fast simulated time passes: free-run, paced, virtual, hard | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **DUT** | device under test: the firmware being developed. Never part of open-tick | [The big picture](big-picture.md) |
 | **DUT-to-plant delay** | how late the plant learns what the DUT did in a hard run: (H + 1) × step + 2 × cycle + round trip, 31.2 ms at Level 2 | [The bridge](concepts/the-bridge.md) |
-| **F-n** | a numbered finding: a failure, known limit or mistake, with its evidence and the decision it caused | [History](history/) |
+| **F-n** | a numbered finding: a failure, known limit or mistake, with its evidence and the decision it caused | [Findings](findings/) |
 | **fidelity contract** | the machine's needs against the bridge's guarantees, checked before a run; a run that cannot be faithful is refused (exit 5) | [The bridge](concepts/the-bridge.md) |
 | **frame log** | every CAN frame of a run, with logical time `t_s` and bus time `t_bus_s` | [The oracle](concepts/oracle-and-criteria.md) |
 | **H** | the look-ahead: how many steps the host computes the plant ahead of the bridge; 16 by default | [The bridge](concepts/the-bridge.md) |
