@@ -22,7 +22,7 @@ None of that cares whether the machine is a crane or a robot. That part became a
 |---|---|---|
 | [open-tick](components/open-tick.md) | **The core.** Simulated time, scenarios, the oracle that grades a device under test, traces and frame logs, transport faults, the bridges to real hardware (SocketCAN, the Tang Nano 20K FPGA), the fidelity contract | nothing: "applications depend on open-tick, never the other way round" |
 | [open-crank](components/open-crank.md) | **The first machine.** A heavy-duty diesel (`d936la6`, a Liebherr D936L A6-class inline six) with a hydraulic hoist pump, a simulated engine ECU, J1939, a reference machine controller, a reference engine ECU, and the STM32 firmware that runs them on a board | open-tick, as a git submodule pinned to a tag |
-| [open-rig](components/open-rig.md) | **The viewer.** A static web page that draws traces, the oracle's verdicts and the decoded bus | only the file formats open-tick documents, never code |
+| [open-rig](components/open-rig.md) | **The viewer.** A static web page that draws traces, the oracle's verdicts, the decoded bus and a cluster read from it, served at [open-heavy-machinery.github.io/open-rig](https://open-heavy-machinery.github.io/open-rig/) | only the file formats open-tick documents, never code |
 | [the website](https://open-heavy-machinery.github.io) | The public face: mission, projects, verified numbers | nothing; every number on it comes from a CI run |
 
 A planned fifth, **open-robots** (DC motors, encoders, an IMU, no J1939), exists so that open-tick is proven not to be "a diesel in disguise". Nothing of it is built *(planned)*.

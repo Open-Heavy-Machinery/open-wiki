@@ -4,7 +4,7 @@ The findings that teach the most, told as stories: what was seen, how the cause 
 
 ## The themes
 
-The 61 findings fall into a handful of themes. Each theme left the project with a habit.
+The 62 findings fall into a handful of themes. Each theme left the project with a habit.
 
 | Theme | Findings | The habit it left |
 |---|---|---|
@@ -14,7 +14,7 @@ The 61 findings fall into a handful of themes. Each theme left the project with 
 | **Fidelity has a price** | F-3, F-5, F-21, F-55, F-61 | declare what a run cannot reproduce, and correct the declaration when the board disagrees |
 | **The reference board's clock** | F-22, F-49 | declare a bias rather than hide it or solder it away |
 | **A spec meets the code** | F-4, F-10, F-19, F-25, F-26, F-50 | check a design against the code; compute before recommending; test the worst case |
-| **Evidence you can trust** | F-17, F-23, F-24, F-43, F-44, F-48, F-60 | a number comes from its source, a result from a script, an instrument from a known state |
+| **Evidence you can trust** | F-17, F-23, F-24, F-43, F-44, F-48, F-60, F-62 | a number comes from its source, a result from a script, an instrument from a known state |
 | **Tests that can fail, and fail for the right reason** | F-9, F-34, F-36, F-40, F-42, F-51 | a survivor is a missing test or an equivalent mutant; a flaky test lies about its kills |
 | **Tools differ between machines** | F-12, F-31, F-32, F-52, F-54 | CI is the reference; compare content when bytes cannot match |
 | **An agent's own slips** | F-6, F-7, F-8, F-20, F-35, F-38, F-53 | each one became a written rule (see [How it was built](../how-it-was-built.md)) |
