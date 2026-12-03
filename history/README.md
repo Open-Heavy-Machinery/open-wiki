@@ -1,6 +1,6 @@
 # History
 
-How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board: eleven days, 2026-11-18 to 28. Each chapter tells one era the same way:
+How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, and then to two engines on one machine on 2026-12-03. Each chapter tells one era the same way:
 
 - the problem;
 - what was decided, and why;
@@ -19,7 +19,8 @@ The ideas themselves are explained in the [concept pages](../concepts/); here is
 | [6. The bus view](06-the-bus-view.md) | 11-26, 27 | open-tick v0.3.1; open-crank v0.3.2, v0.3.3; open-rig v0.3 | every frame of a run with two times that are never confused |
 | [7. The bridge](07-the-bridge.md) | 11-26 to 28 | open-tick v0.4.0-beta.1 | measure a USB link first, then design around its 6 ms |
 | [8. Level 2](08-level-2.md) | 11-27, 28 | open-crank v0.4.0; open-tick v0.4.0 | the NUCLEO as the engine ECU, in a closed loop, 29 of 29 criteria |
-| [9. What comes next](09-whats-next.md) | — | *(planned)* | two engines, profiles, a marine two-stroke, power management |
+| [9. Two engines and profiles](09-two-engines.md) | 12-03 | open-tick v0.5.0-beta.1, beta.2, v0.5.0; open-crank v0.5.0 | the machine becomes a reviewable file; engines and controller find each other by NAME |
+| [10. What comes next](10-whats-next.md) | — | *(planned)* | a marine two-stroke, power management, Renode |
 
 The decisions that run through every chapter, and the ones that were reversed, are collected in [Key decisions](../decisions.md).
 
@@ -40,6 +41,9 @@ The decisions that run through every chapter, and the ones that were reversed, a
 11-28  fidelity checker; open-tick v0.4.0-beta.1; open-crank v0.3.3;
        Level 2 designed and built in seven PRs; the closed loop on the board;
        open-tick v0.4.0 and open-crank v0.4.0
+12-03  open-rig v0.4, the cluster; the v0.5 design; profiles (open-tick v0.5.0-beta.1, beta.2);
+       the machine as profiles, byte-identical; J1939-81; two engines; the controller claims 0x27;
+       the claiming controller on the board; open-tick v0.5.0 and open-crank v0.5.0
 ```
 
 ## Where this story comes from
