@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 61 findings recorded from 2026-11-22 to 2026-11-28, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 62 findings recorded from 2026-11-22 to 2026-12-01, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -86,14 +86,15 @@ This is the public catalogue of the 61 findings recorded from 2026-11-22 to 2026
 | F-59 | 11-28 | open-tick v0.4.0 | About one 1 ms hard run in four ends degraded (3–4 underruns) from a late wake-up | documented; retry once; real-time scheduling or H = 20 proposed | known limit |
 | F-60 | 11-28 | open-tick v0.4.0 | Own: the capture lag counted the stop's hold setpoints (44 ms against 30) | measured against the application's steps, with a test and a mutation | fixed |
 | F-61 | 11-28 | open-crank v0.4 | The ECU's injections are a constant 265 ns late | none needed: 0.004° against a 0.1° budget | known limit |
+| F-62 | 12-01 | open-wiki | Own: the wiki's drafts carried seven claims written from memory or inference, not read from their source; a pass of every figure caught all of them before each commit, so none was published | a numbers pass against the sources before every commit of prose, and the PR lists what it corrected | rule |
 
 ## By the numbers
 
-Of the 61:
+Of the 62:
 
-- **21 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55) are errors in a specification or a design;
+- **22 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
 
-**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 28); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
+**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-01); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
