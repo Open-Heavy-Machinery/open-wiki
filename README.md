@@ -2,16 +2,16 @@
 
 How the [Open Heavy Machinery](https://open-heavy-machinery.github.io) projects fit together, how they came to be, and why they are the way they are.
 
-The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
+The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
 
 - the system as a whole;
 - the ideas you need to read it;
 - the story of how it was built: what was tried, what broke and what each failure changed;
 - how a maintainer and an AI agent built it together.
 
-**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (`v0.4.0`), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
+**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (`v0.5.0`, or `v0.4.0` where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
 
-**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28).** Anything marked *(planned)* does not exist yet.
+**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), and brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming.** Anything marked *(planned)* does not exist yet.
 
 ## Three ways to read it
 
@@ -28,7 +28,7 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 
 | Page | What it explains |
 |---|---|
-| [CAN and J1939](concepts/can-and-j1939.md) | the bus and the language the engine speaks: PGNs, TSC1, EEC1, DM1, BAM, the checksum |
+| [CAN and J1939](concepts/can-and-j1939.md) | the bus and the language the engine speaks: PGNs, TSC1, EEC1, DM1, BAM, the checksum, address claiming |
 | [Time, SIL and HIL](concepts/time-sil-hil.md) | why simulated time never reads a clock, the four drivers, Level 1 and Level 2 |
 | [The oracle](concepts/oracle-and-criteria.md) | scenarios as data, criteria, verdicts, traces and frame logs, and why mutants prove the tests |
 | [Engine basics](concepts/engine-basics.md) | the 60−2 wheel, the cam, synchronisation, injection windows, the governor |

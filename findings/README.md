@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 62 findings recorded from 2026-11-22 to 2026-12-01, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 71 findings recorded from 2026-11-22 to 2026-12-03, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -87,14 +87,23 @@ This is the public catalogue of the 62 findings recorded from 2026-11-22 to 2026
 | F-60 | 11-28 | open-tick v0.4.0 | Own: the capture lag counted the stop's hold setpoints (44 ms against 30) | measured against the application's steps, with a test and a mutation | fixed |
 | F-61 | 11-28 | open-crank v0.4 | The ECU's injections are a constant 265 ns late | none needed: 0.004° against a 0.1° budget | known limit |
 | F-62 | 12-01 | open-wiki | Own: the wiki's drafts carried seven claims written from memory or inference, not read from their source; a pass of every figure caught all of them before each commit, so none was published | a numbers pass against the sources before every commit of prose, and the PR lists what it corrected | rule |
+| F-63 | 12-03 | open-wiki #4 | Own: a pull request opened as ready, not as a draft | `--draft` on every `gh pr create`, and the draft state read back before anything else | rule |
+| F-64 | 12-03 | open-rig v0.4 | Own: two claims written from memory in one session, a count (266 for 367) and what a finding says | F-62's rule covers pull request descriptions and chat reports too: a count is computed before it is written, a finding cited after rereading it | rule |
+| F-65 | 12-03 | open-rig v0.4 | Headless Chrome with a virtual-time budget does not run `requestAnimationFrame` reliably, so CI cannot check Play | CI checks the cluster at fixed play heads; Play is checked by hand in real time | known limit |
+| F-66 | 12-03 | the maintainer's instructions | Own: an instruction dated by the day it would run, not the day it was written | an instruction carries the date it is written | rule |
+| F-67 | 12-03 | open-tick v0.5 | After the flywheel's hard-driver mutations, every later mutation was reported killed by a test none of them touches | a new mutation is checked alone against the test meant to catch it; a fix is proposed | open |
+| F-68 | 12-03 | open-tick v0.5 | Real-time tests fail now and then on GitHub's shared runners, in code a change did not touch | re-run the job once and note it; no tag until `main` is green | known limit |
+| F-69 | 12-03 | open-tick v0.5.0-beta.1 | Own: the profile compiler refused a C name with a digit before `{NAME}` (`L2_{NAME}`) | fixed in beta.2; a format's tests use its first real consumer's names | fixed |
+| F-70 | 12-03 | open-tick v0.5, open-crank v0.5 | Own: YAML's traps in hand-written profiles: `n` read as a boolean, and ` #1.` read as a comment | the strict loader refuses the first; a note with ` #` is quoted, and a compiler warning is proposed | rule |
+| F-71 | 12-03 | open-tick v0.5 | The flywheel's duty timeout is tested by no scenario: its toy controller never goes silent | the mutation replaced by one the tests see; a scenario with a silent controller proposed | open |
 
 ## By the numbers
 
-Of the 62:
+Of the 71:
 
-- **22 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55) are errors in a specification or a design;
+- **27 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
 
-**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-01); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
+**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-03); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).

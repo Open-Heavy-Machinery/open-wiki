@@ -1,13 +1,13 @@
 # Glossary
 
-Each term in a sentence or two, with the page that explains it. The authoritative definition, where one exists, is in the linked repository document. open-tick's own vocabulary is in its [VISION.md §4](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md).
+Each term in a sentence or two, with the page that explains it. The authoritative definition, where one exists, is in the linked repository document. open-tick's own vocabulary is in its [VISION.md §4](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md).
 
 ## The project's own words
 
 | Term | Meaning | Explained in |
 |---|---|---|
 | **application** | a project that brings a machine and runs on open-tick: open-crank today, open-robots *(planned)* | [open-tick](components/open-tick.md) |
-| **bench** | open-crank's name for its simulated machine: plant, engine ECU, pump and operator panel, as seen from the bus | [open-crank](components/open-crank.md) |
+| **bench** | open-crank's name for its simulated machine as seen from the bus: its engines (one or two since v0.5, each a plant and an engine ECU), the pump and the operator panel | [open-crank](components/open-crank.md) |
 | **behaviour-change** | the label a pull request carries when it changes a scenario's trace on purpose | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **bridge** | what carries signals between the simulation and the DUT: in memory, SocketCAN, or the Tang Nano 20K | [The bridge](concepts/the-bridge.md) |
 | **budget file** | written by every hard run: each timing quantity, declared against measured | [The bridge](concepts/the-bridge.md) |
@@ -30,8 +30,10 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **oracle** | the grader: pass or fail from what the DUT sends, against criteria | [The oracle](concepts/oracle-and-criteria.md) |
 | **plant** | physics only: `step(state, params, inputs, dt)`; no clock, no I/O, no decisions | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **portable/** | open-crank's zone for code that goes to firmware: three standard headers, `float`, no OS | [open-crank](components/open-crank.md) |
-| **profile** | *(planned, open-tick v0.5)* a machine's parameters and wiring in YAML, compiled to C | [open-tick](components/open-tick.md) |
+| **profile** | a machine, or a part of one, described in YAML: parameters, wiring, provenance and fidelity requirements, never equations. open-tick's compiler turns it into C at build time (open-tick v0.5) | [open-tick](components/open-tick.md) |
+| **provenance** | where a value comes from, from a closed set (open-crank's: Inherited, Estimate, Derived, Choice, J1939, Measured); a profile value without one fails the build | [open-crank](components/open-crank.md) |
 | **pull rule** | open-tick builds only what an application's current milestone needs | [open-tick](components/open-tick.md) |
+| **single, twin, mixed** | open-crank's machines: one `d936la6`; two `d936la6`; a `d936la6` and a `d9508a7` (SIL only). `twin_conflict_a_wins` and `twin_conflict_b_wins` are `twin` with both engines wanting `0x00` | [open-crank](components/open-crank.md) |
 | **scenario** | a CSV of time-ordered signal changes and faults | [The oracle](concepts/oracle-and-criteria.md) |
 | **SR-n** | a numbered safety requirement of the reference controller, traced to its tests | [CAN and J1939](concepts/can-and-j1939.md) |
 | **step** | one fixed advance of simulated time: 10 ms at Level 1, 1 ms at Level 2 | [Time, SIL and HIL](concepts/time-sil-hil.md) |
@@ -43,6 +45,8 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 
 | Term | Meaning | Explained in |
 |---|---|---|
+| **address claiming** | J1939-81: each node announces its NAME and the address it takes; the lower NAME wins a contested address | [CAN and J1939](concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus) |
+| **Address Claimed, Cannot Claim** | PGN 60928 from the claimed address, with the NAME; the same from the null address `0xFE` when a node has lost | [CAN and J1939](concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus) |
 | **BAM** | Broadcast Announce Message: J1939's way to send more than 8 bytes, as TP.CM then TP.DT frames | [CAN and J1939](concepts/can-and-j1939.md) |
 | **bus-off** | the state a CAN node enters after too many errors: it stops transmitting | [CAN and J1939](concepts/can-and-j1939.md) |
 | **CAN FD** | CAN with up to 64 data bytes; open-tick supports it, J1939 here does not use it | [CAN and J1939](concepts/can-and-j1939.md) |
@@ -52,9 +56,10 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **ET1, EFL/P1** | coolant temperature; oil pressure | [CAN and J1939](concepts/can-and-j1939.md) |
 | **FMI** | failure mode identifier: how an SPN has failed | [CAN and J1939](concepts/can-and-j1939.md) |
 | **limp-home** | the controller's response to the engine's amber lamp: at most 1200 rpm and 50 % pump | [CAN and J1939](concepts/can-and-j1939.md) |
+| **NAME** | a J1939 node's 64-bit identity (function, manufacturer, instance, serial number…); it says who a node is, whatever its address | [CAN and J1939](concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus) |
 | **OC_OPERATOR, OC_PUMP_CMD** | open-crank's own (not J1939) messages for the operator's controls and the pump command | [CAN and J1939](concepts/can-and-j1939.md) |
 | **PGN** | parameter group number: which J1939 message a frame is | [CAN and J1939](concepts/can-and-j1939.md) |
-| **SA** | source address: who sent a J1939 frame. Engine `0x00`, controller `0x27`, bench `0xFC` | [CAN and J1939](concepts/can-and-j1939.md) |
+| **SA** | source address: who sent a J1939 frame. Engine `0x00` (engine B `0x01` on the two-engine machines), controller `0x27`, bench `0xFC` | [CAN and J1939](concepts/can-and-j1939.md) |
 | **slcan, SocketCAN, vcan** | a serial protocol for USB-CAN adapters; Linux's CAN-as-a-socket; a virtual CAN bus | [CAN and J1939](concepts/can-and-j1939.md) |
 | **SPN** | suspect parameter number: one quantity inside a J1939 message | [CAN and J1939](concepts/can-and-j1939.md) |
 | **TSC1** | Torque/Speed Control 1: the controller's speed request to the engine, with a counter and checksum | [CAN and J1939](concepts/can-and-j1939.md) |
@@ -66,7 +71,8 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **60−2 wheel** | a crank wheel with 60 tooth positions and 2 missing; the gap marks the angle | [Engine basics](concepts/engine-basics.md) |
 | **BL616** | the Tang Nano 20K's USB chip; its 6 ms forwarding cycle shapes the bridge's design | [The bridge](concepts/the-bridge.md) |
 | **cam** | one pulse per 720° cycle: tells which crank revolution is which | [Engine basics](concepts/engine-basics.md) |
-| **d936la6** | open-crank's plant: a Liebherr D936L A6-class inline six, 10.5 L, ~240 kW | [open-crank](components/open-crank.md) |
+| **d936la6** | open-crank's reference engine: a Liebherr D936L A6-class inline six, 10.5 L, ~240 kW | [open-crank](components/open-crank.md) |
+| **d9508a7** | open-crank's second engine (v0.5): a D9508 A7-class V8, 16.2 L, from Liebherr's published figures and estimates; no Level 2 section, so SIL only | [open-crank](components/open-crank.md) |
 | **DDS** | direct digital synthesis: the bridge's phase accumulator that turns a speed into crank and cam edges | [The bridge](concepts/the-bridge.md) |
 | **gateware** | the logic loaded into an FPGA (here, Verilog for the Tang Nano 20K) | [open-tick](components/open-tick.md) |
 | **governor** | the ECU's speed controller: PI, from speed error to fuel | [Engine basics](concepts/engine-basics.md) |
@@ -96,4 +102,4 @@ SA, the source address. The PGN says which message it is, and an SPN names one q
 An underrun is one step without a fresh setpoint (the bridge holds the last one). A run with any underrun is degraded. A run whose link is silent for 100 ms is aborted: outputs at rest, no resume.
 </details>
 
-**Sources:** the pages linked above; open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md) §4; open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/bus-interface.md), [docs/parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/parameters.md).
+**Sources:** the pages linked above; open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §4; open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md), [docs/parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/parameters.md).

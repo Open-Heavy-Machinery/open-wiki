@@ -72,10 +72,10 @@ The single distinction that drives open-crank's design ([README](https://github.
 
 | Program | Repository | Level | What it runs | Bridge |
 |---|---|---|---|---|
-| `open-crank-run` | open-crank | 1 | a scenario with the reference controller, as fast as possible; `--trace`, `--frames` | in memory |
+| `open-crank-run` | open-crank | 1 | a scenario with the reference controller, as fast as possible; `--trace`, `--frames`, `--machine` | in memory |
 | `open-crank-accept-loop` | open-crank | 1 | the same, graded by the oracle; `--verdicts` | in memory |
 | `open-crank-sil` | open-crank | 1 | the simulated machine, paced by the wall clock | SocketCAN |
-| `open-crank-mc` | open-crank | 1 | the reference controller as a separate process (a DUT on `vcan`) | SocketCAN |
+| `open-crank-mc` | open-crank | 1 | the reference controller as a separate process (a DUT on `vcan`); `--claim` on the two-engine machines | SocketCAN |
 | `open-crank-accept` | open-crank | 1 | the machine plus the oracle, against any DUT on a CAN interface | SocketCAN |
 | `open-crank-l2-run` | open-crank | 2 | the Level 2 plant with the reference ECU's logic, through a model of the bridge | in memory |
 | `open-crank-ecu-check` | open-crank | 2 | the crank at fixed speeds, no plant: where the board's injections land | Tang Nano 20K |
@@ -93,7 +93,7 @@ They are described in [The bench](components/the-bench.md).
 
 ## Where it stands
 
-At v0.4.0 (2026-11-28) both levels run on a real board: the Level 1 acceptance suite of fifteen scenarios, and the Level 2 closed loop in which a NUCLEO-G431KB, as the engine ECU, holds speed against the plant. In that closed loop every criterion passed and every start of injection landed within 0.03° of its angle ([measurements](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/measurements/2026-11-28-hil/README.md)). What comes next is in each repository's ROADMAP: two engines on one bus (open-crank v0.5), YAML profiles (open-tick v0.5), a marine two-stroke (v0.6), power management (v0.7), all *(planned)*.
+At v0.4.0 (2026-11-28) both levels run on a real board: the Level 1 acceptance suite of fifteen scenarios, and the Level 2 closed loop in which a NUCLEO-G431KB, as the engine ECU, holds speed against the plant. In that closed loop every criterion passed and every start of injection landed within 0.03° of its angle ([measurements](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/measurements/2026-11-28-hil/README.md)). At v0.5.0 (2026-12-03) the machine is a set of YAML profiles, and two engines share one bus (`twin`, `mixed`). The engines and the reference controller find each other by J1939-81 address claiming, and the claiming controller passed `twin`'s criteria on the board ([measurements](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/measurements/2026-12-03-claim-board/README.md)). What comes next is in each repository's ROADMAP: a marine two-stroke (v0.6), power management (v0.7) and Renode (Track R), all *(planned)*.
 
 ## Check yourself
 
@@ -117,4 +117,4 @@ No. It reads only the file formats that open-tick documents (trace, verdicts, fr
 Only what the board sent: its CAN frames (and at Level 2 its injector pulses), timed from the scenario's events. Never its internal state or its source code.
 </details>
 
-**Sources:** open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md) §1–§3; open-crank [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md) and [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md) §2–§4.7; the website's "How it started"; open-crank #55 (v0.4.0).
+**Sources:** open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md) §1–§3; open-crank [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md) and [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md) §2–§4.7; the website's "How it started"; open-crank #55 (v0.4.0), #61 (v0.5.0).

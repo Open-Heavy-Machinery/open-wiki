@@ -1,6 +1,6 @@
 # CAN and J1939
 
-Level 1 is all about one bus. This page explains enough of CAN and of SAE J1939 to read open-crank's [bus contract](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/bus-interface.md), which remains the reference for every byte.
+Level 1 is all about one bus. This page explains enough of CAN and of SAE J1939 to read open-crank's [bus contract](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md), which remains the reference for every byte.
 
 ## CAN in five facts
 
@@ -36,8 +36,9 @@ SAE J1939 is the standard that trucks, construction machines and many industrial
 | engine (simulated engine ECU) | `0x00` | EEC1 every 10 ms, EFL/P1 every 500 ms, ET1 every 1000 ms, DM1 |
 | machine controller (the device under test at Level 1) | `0x27` | TSC1 every 10 ms, OC_PUMP_CMD, its own DM1 |
 | bench (the operator panel) | `0xFC` | OC_OPERATOR every 20 ms |
+| engine B, on the two-engine machines (v0.5) | `0x01` | the same as the engine; it idles on its own governor, and nothing commands it |
 
-`0x27` was chosen over `0x03`, the first prototype's choice, because `0x03` is the preferred address of a transmission. Choices like this are recorded in open-crank's [ARCHITECTURE.md §4.4](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md).
+`0x27` was chosen over `0x03`, the first prototype's choice, because `0x03` is the preferred address of a transmission. Choices like this are recorded in open-crank's [ARCHITECTURE.md §4.4](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md).
 
 ## The messages that matter
 
@@ -84,9 +85,44 @@ The fix is J1939-71's **message counter and checksum**, in TSC1's last byte:
 
 **The engine refuses a frame with a wrong checksum, or one that repeats the last counter.** A counter that *jumps* is accepted: frames lost on the way make it jump, and losing frames is not corruption. With the checksum, the engine refuses every corrupted TSC1 as if it were lost: in the closed-loop test it stays below 1600 rpm, and the controller faults because the engine stops honouring it (SR-5). Every TSC1 must carry it (SR-10, criterion G3), so a controller written before v0.3.1 fails today's suite.
 
+## Address claiming: who is who on a shared bus
+
+With one engine, an address is enough: `0x00` is the engine. With two engines on one bus (open-crank v0.5), an address no longer says *which* engine sent a frame, or which one a TSC1 will reach. Two nodes may even want the same address. **J1939-81**, network management, settles this. Every node has a **NAME**, and nodes claim addresses by announcing their NAMEs.
+
+**The NAME** is a 64-bit number that describes the node. It is built from fields, low bits first:
+- an identity number (a serial number);
+- a manufacturer code;
+- ECU and function instances;
+- the function (0 is an engine);
+- the vehicle system;
+- the industry group (3 is construction equipment);
+- the top bit, set if the node can pick another address by itself.
+
+No two nodes of a machine share a NAME, so the NAME, not the address, says who a node is.
+
+**The messages:**
+
+| Message | What it says | In open-crank |
+|---|---|---|
+| **Address Claimed** (PGN 60928) | "I, with this NAME, take this address". The data is the NAME | sent by each engine at key-on, and by the claiming controller at its first step (`0x18EEFF27`) |
+| **Cannot Claim** | the same PGN, sent from the null address `0xFE`: "I lost, and I have no address" | sent once by a node that loses; then it stays silent |
+| **Request** (PGN 59904), for PGN 60928 | "everyone, say who you are" | sent by the controller before its claim; every node answers with Address Claimed |
+
+**The rules:**
+
+1. **The lower NAME wins an address.** When two nodes claim the same address, the one with the higher NAME loses. A node that cannot pick another address sends Cannot Claim and goes silent.
+2. **Wait 250 ms after claiming.** A node sends nothing but answers to a Request for 250 ms after its first Address Claimed, so that a contender can still speak up. (Whether some address ranges may start at once is not settled by any public source the project read. open-crank waits on every claim, the conservative reading.)
+
+**How the reference controller uses it** (on the two-engine machines):
+- **It knows its engine by NAME, not by address.** Its engine is wherever the last Address Claimed carrying that NAME says.
+- **Without its engine, it does nothing to it.** If its engine loses its address, or another NAME claims that address, the engine is unbound. Then the controller sends **no TSC1 at all**, so it can never command the wrong engine, and in RUN it faults ("engine address lost").
+- **If another node wins `0x27`,** the controller sends Cannot Claim once and goes silent: no TSC1, no pump command, no DM1. The engine returns to idle through its 200 ms TSC1 timeout. The scenario `twin/mc_address_lost` plays this.
+
+**The values have sources, or say they have none.** SAE J1939-81 is paywalled. open-crank's [bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md#address-claiming-j1939-81) cites the Linux kernel's J1939 stack and AgIsoStack++ for each layout and value, and marks the rest **unverified**: the controller's function code (30, "management computer #1"), and a manufacturer code (2047) assigned to no one.
+
 ## The bus dictionary: a DBC
 
-A **DBC** file is the industry's machine-readable description of a bus: every message, signal, scale and period. open-crank ships [`open-crank.dbc`](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/open-crank.dbc) since v0.3.2.
+A **DBC** file is the industry's machine-readable description of a bus: every message, signal, scale and period. open-crank ships [`open-crank.dbc`](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/open-crank.dbc) since v0.3.2.
 
 - **The DBC is a copy, and the contract is still `bus-interface.md`.** CI checks that the two agree: it encodes frames with open-crank's own encoders and decodes them with the DBC (cantools), signal by signal.
 - It also checks that nine deliberate errors in the DBC are caught.
@@ -119,4 +155,14 @@ Two lamps bytes plus two 4-byte codes make 10 bytes, more than a CAN frame's 8. 
 So that a controller on a real board, which sees only the bus, receives its inputs and drives its load exactly as on a laptop. They are open-crank's own messages (`OC_*`), not J1939.
 </details>
 
-**Sources:** open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/bus-interface.md), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/safety.md) (SR-5, SR-10, SR-12, SR-13), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md) §4.4; open-crank #35 (TSC1 counter and checksum), #38 (DM1 over BAM), #40 (the DBC), #43 (the controller's DM1).
+<details markdown="1"><summary>6. Two engines both want `0x00`. Which one keeps it, and what does the other do?</summary>
+
+The one with the lower NAME. The other, which cannot pick another address, sends Cannot Claim (Address Claimed from `0xFE`) once and stays silent until key-off. In `twin_conflict_a_wins` engine A's NAME is lower; in `twin_conflict_b_wins` engine B's is.
+</details>
+
+<details markdown="1"><summary>7. Why does the reference controller follow its engine by NAME rather than by address?</summary>
+
+Because on a shared bus an address can change hands. If it trusted `0x00`, a second engine that won `0x00` would get its TSC1. By NAME it binds only to its own engine, and without it it sends no TSC1 at all.
+</details>
+
+**Sources:** open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md) (including "Address claiming"), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/safety.md) (SR-5, SR-10, SR-12, SR-13), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md) §4.4; open-crank #35 (TSC1 counter and checksum), #38 (DM1 over BAM), #40 (the DBC), #43 (the controller's DM1), #58 (the J1939-81 codec), #59 and #60 (claiming in the engines and the controller).

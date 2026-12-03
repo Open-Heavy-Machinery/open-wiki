@@ -1,6 +1,6 @@
 # 8. Level 2: your firmware as the engine ECU (2026-11-27 and 28)
 
-**Covers:** the Level 2 harness (open-crank v0.3.3), the Level 2 design, its seven building steps, and the v0.4.0 releases of open-crank and open-tick. **Before:** [7. The bridge](07-the-bridge.md). **Next:** [9. What comes next](09-whats-next.md). The engine ideas are in [Engine basics](../concepts/engine-basics.md).
+**Covers:** the Level 2 harness (open-crank v0.3.3), the Level 2 design, its seven building steps, and the v0.4.0 releases of open-crank and open-tick. **Before:** [7. The bridge](07-the-bridge.md). **Next:** [9. Two engines and profiles](09-two-engines.md). The engine ideas are in [Engine basics](../concepts/engine-basics.md).
 
 ## The problem
 

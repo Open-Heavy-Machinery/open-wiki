@@ -1,6 +1,6 @@
 # Key decisions
 
-The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D19 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
+The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D19 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
 
 ## How decisions are made
 
@@ -68,11 +68,25 @@ The decisions that shape the projects, each with its reason and the chapter that
 | Injection edges from hardware timers; the ECU's logic in `portable/` | jitter from the timers, not interrupt latency; the same logic in memory and on the board | [8](history/08-level-2.md) |
 | Criteria limits from the model plus 20 %, written before the board run | the board is judged against a prediction | [8](history/08-level-2.md) |
 
+### Two engines and profiles
+
+| Decision | Why | Chapter |
+|---|---|---|
+| A machine is a profile: parameters, wiring, provenance and fidelity requirements in YAML, **never equations** | a reviewable file whose provenance the build checks; equations stay where tests guard them | [9](history/09-two-engines.md) |
+| A strict loader over PyYAML, pinned by SHA-256; every error names the file, the line and the key | YAML 1.1 and duplicate keys would otherwise change a machine silently | [9](history/09-two-engines.md) |
+| One bench with N engines, not two benches | the claims between engines are bus traffic | [9](history/09-two-engines.md) |
+| The device under test commands engine A only; engine B idles on its own governor | engine B is there to prove independence and claiming | [9](history/09-two-engines.md) |
+| J1939-81 values from public sources only; the rest marked unverified | the standard is paywalled, and a value from memory is a claim without a source | [9](history/09-two-engines.md) |
+| Every claim waits 250 ms | whether some addresses may start at once is unverified; the conservative reading | [9](history/09-two-engines.md) |
+| The controller follows its engine by NAME, and sends no TSC1 without it | an address can change hands on a shared bus; it must never command the wrong engine | [9](history/09-two-engines.md) |
+| `single` does not claim, and neither does the controller there | its traces stay byte-identical to v0.4.0 | [9](history/09-two-engines.md) |
+
 ### Process
 
 | Decision | Why | Chapter |
 |---|---|---|
 | Installers, demos and evidence live in the public repositories | people run them from there | [7](history/07-the-bridge.md) |
+| A release pull request before every tag | the code's version (`CMakeLists.txt`, `version.h`) must match the tag | [9](history/09-two-engines.md) |
 
 ## Reversed or corrected
 
@@ -100,6 +114,10 @@ Decisions are not sacred. This is what changed, and the reason that changed it.
 | DUT-to-plant delay 17.3 ms; dip limit 1227 rpm | 31.2 ms declared, 30 steps modelled; 1207 rpm | the board showed 29–30 ms (F-55) | [8](history/08-level-2.md) |
 | the BL616's resets blamed on USB autosuspend | ruled out, cause unknown | they continued with power management off (F-58) | [8](history/08-level-2.md) |
 
+| open-tick's v0.5 criterion 1: two-engine traces equal "the hand-written version" | two runs of each are identical | that version did not exist | [9](history/09-two-engines.md) |
+| the controller's claim expected to leave the traces unchanged, since it comes before the 500 ms run confirmation | the two-engine traces changed, as [#60](https://github.com/Open-Heavy-Machinery/open-crank/pull/60) explains; `single` does not claim | the 250 ms wait holds back the first TSC1, pump command and DM1 | [9](history/09-two-engines.md) |
+
+| the controller sends Address Claimed, then a Request | the Request first | after a claim, only answers may be sent for 250 ms, and a Request is not an answer | [9](history/09-two-engines.md) |
 ## Check yourself
 
 <details markdown="1"><summary>1. Name the three questions of the decision test.</summary>
@@ -117,4 +135,4 @@ For example: the DUT-to-plant delay was declared 17.3 ms, and the board's captur
 With one plant any abstraction is a guess (ARCHITECTURE §9). It will be extracted in v0.6 from what the diesel and the marine two-stroke actually share.
 </details>
 
-**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/VISION.md) §5; the project's decision log, 2026-11-18 to 28.
+**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-03.
