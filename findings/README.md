@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 71 findings recorded from 2026-11-22 to 2026-12-03, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 75 findings recorded from 2026-11-22 to 2026-12-03, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -96,12 +96,16 @@ This is the public catalogue of the 71 findings recorded from 2026-11-22 to 2026
 | F-69 | 12-03 | open-tick v0.5.0-beta.1 | Own: the profile compiler refused a C name with a digit before `{NAME}` (`L2_{NAME}`) | fixed in beta.2; a format's tests use its first real consumer's names | fixed |
 | F-70 | 12-03 | open-tick v0.5, open-crank v0.5 | Own: YAML's traps in hand-written profiles: `n` read as a boolean, and ` #1.` read as a comment | the strict loader refuses the first; a note with ` #` is quoted, and a compiler warning is proposed | rule |
 | F-71 | 12-03 | open-tick v0.5 | The flywheel's duty timeout is tested by no scenario: its toy controller never goes silent | the mutation replaced by one the tests see; a scenario with a silent controller proposed | open |
+| F-72 | 12-03 | open-crank #60 | An acceptance mutant's text pattern first matched new code earlier in the file, so the mutant broke the wrong function and survived there | each pattern anchored on text unique to its function, and existing patterns checked when code is added; a check that each matches exactly once proposed | fixed; rule |
+| F-73 | 12-03 | open-crank #60 | A controller that lost its own address went silent as specified, but its state read "override rejected": the specification said what it stops sending, not what state it is in | a fault of its own, `OWN_ADDRESS_LOST`, sticky until a restart, never on the bus since the controller is silent | fixed |
+| F-74 | 12-03 | open-tick v0.5.0 | A macOS job on `main` never got a runner and was cancelled after 15 minutes, without running a step | as F-68: re-run the job once, note it, and no tag is done until `main` is green | known limit |
+| F-75 | 12-03 | open-tick v0.5.0 | Own: after a release merge, the tag command was promised for later instead of given | the full tag command given at once, with the state of `main`'s CI and when to run it | rule |
 
 ## By the numbers
 
-Of the 71:
+Of the 75:
 
-- **27 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55) are errors in a specification or a design;
+- **28 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
