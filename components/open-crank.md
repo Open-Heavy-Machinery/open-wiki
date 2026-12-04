@@ -2,7 +2,7 @@
 
 > A heavy-duty diesel that answers back: connect your own firmware over J1939 and practise against an engine you could never keep at home.
 
-open-crank is the first machine built on open-tick. It brings what is about this engine: the physics, the engine's own logic, J1939, the machines described as profiles, reference firmware for both levels, the scenarios and their criteria, and the scripts that drive a real board. Repository: [Open-Heavy-Machinery/open-crank](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.5.0).
+open-crank is the first machine built on open-tick. It brings what is about its engines: the physics, the engines' own logic, J1939 and the two-stroke's own messages, the machines described as profiles, reference firmware for both levels, the scenarios and their criteria, and the scripts that drive a real board. Repository: [Open-Heavy-Machinery/open-crank](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.6.0).
 
 ## Three zones and one rule
 
@@ -10,29 +10,37 @@ The repository is cut into three zones, and dependencies point one way only. CI 
 
 | Zone | Holds | May use | Must not contain |
 |---|---|---|---|
-| `portable/` | what goes to firmware: the J1939 codec (`j1939/`), the Level 1 reference controller (`machine_ctrl/`), the Level 2 engine-ECU logic (`engine_ecu/`) | only `<stdint.h>`, `<stdbool.h>`, `<stddef.h>` | `printf`, `malloc`, files, `double`, open-tick, the plant |
-| `sim/` | what simulates the machine on a PC: plant physics, the pump, the simulated engine ECU, the bench, the Level 2 plant (`l2/`), the oracle's observables (`accept/`); the C generated from `profiles/` at build time | `portable/`, open-tick's core, the C library | sockets, an OS, firmware HALs |
+| `portable/` | what goes to firmware: the J1939 codec and the two-stroke's `OC_ME_*` messages (`j1939/`), the Level 1 reference controllers (`machine_ctrl/`, and `propulsion_ctrl/` since v0.6), the Level 2 engine-ECU logic (`engine_ecu/`) | only `<stdint.h>`, `<stdbool.h>`, `<stddef.h>` | `printf`, `malloc`, files, `double`, open-tick, the plant |
+| `sim/` | what simulates the machine on a PC: plant physics, the pump and the propeller, the simulated engine ECU and the two-stroke's engine control system, the bench, the Level 2 plant (`l2/`), the oracle's observables (`accept/`); the C generated from `profiles/` at build time | `portable/`, open-tick's core, the C library | sockets, an OS, firmware HALs |
 | `platforms/` | thin glue per target: `host/` (in-memory runners), `linux-socketcan/` (bus and hard-run programs), `stm32g4/` (the board's firmware) | everything above, and open-tick's host side | control logic, physics |
 
 `portable/` never uses open-tick, because firmware must not depend on a host library. It uses `float`, because the STM32G431's FPU is single precision and `double` there is slow software. `sim/` uses `double`, because precision on a PC is free.
 
 ## The pieces, and why each is separate
 
-- **The plant** (`sim/core`, `sim/plants/d936la6`) is physics only.
+- **The four-stroke plant** (`sim/core`, `sim/plants/d936la6`) is physics only.
   - It has two states, crankshaft speed and turbo boost; coolant and oil are placeholders.
   - It never starts itself: the first prototype had an idle governor hidden inside the plant, so the engine spun up to about 700 rpm with no fuel. "The plant must respond; an ECU must decide."
   - Its torque table is **brake** torque, and indicated torque = brake + friction. The prototype had subtracted friction twice and made about 207 kW instead of the class's ~240 kW.
-  - Its numbers are not C: they are in a profile (below), and every one has its provenance in [docs/parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/parameters.md).
+  - Its numbers are not C: they are in a profile (below), and every one has its provenance in [docs/parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/parameters.md).
 - **The simulated engine ECU** (`sim/engine_ecu`): starter, idle and PI speed governor, TSC1 handling with timeout, overspeed trip, stall. At Level 1 it is part of the simulated world; at Level 2 the DUT replaces it.
 - **The hydraulic pump** (`sim/loads`): a load-sensing hoist pump. The **controller** drives it, not the scenario, because on a real crane energy management sits between the lever and the pump.
+- **The two-stroke plant** (`sim/plants/s50me`, `two_stroke.h`, v0.6): `s50me`, modelled on the main engine of the RO-RO ship SHUREI II, a Mitsui-MAN B&W 9S50ME-C (9 cylinders, 500 × 2,000 mm, 13,470 kW at 127 rpm, from the ClassNK Register of Ships). Mean-value like the four-stroke, but its speed is signed, because it reverses. It starts on compressed air from a 30 bar receiver that each start draws down, has auxiliary blowers in its air path, and its lube oil comes from pumps, not from its own speed.
+- **The propeller** (`sim/loads/propeller`, v0.6): a fixed-pitch propeller on the propeller law, its torque reversing with the shaft, with a heavy-running factor and an emergence fraction from the scenario. There is no ship speed, so a crash stop sees no hull momentum: a stated limit. No public source gives the ship's propeller, so it is an Estimate matched to the engine's rated point.
+- **The engine control system** (`sim/engine_ecs`, v0.6): the two-stroke's counterpart of the engine ECU, ME-style. It starts the engine on air, governs speed with a load programme, reverses through stop, runs the blowers, shuts down on overspeed or low lube-oil pressure and slows down on hot jacket water. **When the remote control's orders stop, it holds the last valid order and raises an alarm,** and local control can take over: on a ship, cutting propulsion on a communication fault can be the dangerous choice. That is the project's design, not a rule quoted from a class society. It is not controlled over J1939 but over open-crank's own `OC_ME_*` messages ([bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/bus-interface.md)), because J1939 is not how this engine is controlled.
 - **The bench** (`sim/runtime`): the machine as seen from the bus. `oc_bench_rx()` takes a frame from the DUT; `oc_bench_step()` advances 10 ms and returns the frames the machine sends. The same code runs in the tests and in every runner.
+  - Since v0.6 it holds its engines behind **the plant interface** (`opencrank/runtime/engine.h`, `OcEngine`): an engine takes orders, hears network management, decides, gives its speed to the loads, moves and sends its frames. There are two kinds, the four-stroke with its J1939 ECU (`d936la6`, `d9508a7`) and the two-stroke with its control system (`s50me`). The bench keeps the machine: signals, links, loads, panels and time. Each step is, for every engine: control, then the loads at its speed, then physics, then its frames.
+  - The dispatch is a tag and a union, not function pointers (ARCHITECTURE D20). The bench holds its engines by value, so a new kind changes `engine.h` whatever the dispatch, and the compiler's `-Wswitch` names every call that misses a new kind. Function pointers would pay only for engines from outside the repository, which are deferred.
+  - The interface was extracted only once both engines ran side by side, from the code that ran them, and every earlier trace stayed byte-identical. ARCHITECTURE §4.6 lists what the second plant forced to change in the core, and why.
   - Since v0.5 it runs one or two engines, each with its own plant, ECU, link, DM1 and J1939-81 claim. Engine A answers to the signals it always had, engine B to `engine2.*`, and only engine A turns the pump.
   - One bench with N engines, not two benches: the claims between engines are bus traffic, and two benches would need a bus between them.
 - **The machines are profiles** (`profiles/`, v0.5): YAML files of parameters, wiring and provenance, never equations, compiled to C at build time by open-tick's profile compiler. The tables of `docs/parameters.md` are generated from them, and a test fails while they differ.
-  - The engines are `d936la6` and `d9508a7`, a D9508 A7-class V8 from Liebherr's published figures and estimates, with no Level 2 section.
-  - The machines are `single` (one `d936la6`, the default), `twin` (two `d936la6`), `mixed` (a `d936la6` and a `d9508a7`, SIL only), and two conflict variants, `twin_conflict_a_wins` and `twin_conflict_b_wins`. Every runner takes `--machine`.
+  - The engines are `d936la6`, `d9508a7` (a D9508 A7-class V8 from Liebherr's published figures and estimates, with no Level 2 section) and `s50me` (v0.6); the loads are the pump `hoist` and the propeller `fpp`.
+  - The machines are `single` (one `d936la6`, the default), `twin` (two `d936la6`), `mixed` (a `d936la6` and a `d9508a7`, SIL only), two conflict variants, `twin_conflict_a_wins` and `twin_conflict_b_wins`, and `vessel` (one `s50me` on `fpp`, Level 1 only). Every runner takes `--machine`.
+  - A figure read as printed in a cited public document has its own provenance label, **Published** (v0.6).
 - **The reference machine controller** (`portable/machine_ctrl`): WAIT_ENGINE → RUN → FAULT. FAULT latches until a fault-reset press. It checks that the engine actually honours it (EEC1 SPN 1483), sends TSC1 with counter and checksum, limps home on an amber lamp, and reports its own DM1.
   - On the two-engine machines (v0.5) it claims `0x27` and follows its engine by NAME, not by address. Without its engine it sends no TSC1 at all, and if another node wins `0x27` it goes silent. On `single` it does not claim, so `single`'s traces are unchanged. See [CAN and J1939](../concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus).
+- **The reference propulsion controller** (`portable/propulsion_ctrl`, v0.6): the bridge's remote control, the device under test on `vessel`. It follows the bridge lever and sends the engine a telegraph order (`OC_ME_TELEGRAPH`) every 100 ms, with a counter and a checksum. After an engine shutdown it orders stop until the lever is at stop and the reset is pressed. A lost engine status or lever is a fault it reports, in its own DM1, but it **does not cut propulsion**. It runs on the reference board as `oc-stm32g4-propulsion`.
 - **The reference engine ECU** (`portable/engine_ecu`, v0.4): the wheel logic in the capture interrupt and the governor in the main loop. See [Engine basics](../concepts/engine-basics.md).
 - **The Level 2 plant and loop** (`sim/l2`): the crank angle from the bridge's own accumulator, fuel by cylinder from captured pulses, misfires, and a model of the bridge for the in-memory loop.
 
@@ -42,19 +50,20 @@ The repository is cut into three zones, and dependencies point one way only. CI 
 2. `profiles/machines/single.yml`, then `profiles/engines/d936la6.yml`: what the machine is, with a provenance for every number.
 3. `sim/runtime/src/bench.c`: how the machine meets the bus.
 4. `portable/machine_ctrl/src/machine_ctrl.c`: the reference controller, a few hundred lines of plain C.
-5. `sim/core` and `sim/engine_ecu`: the physics and the engine's logic.
-6. For Level 2: `portable/engine_ecu/src/ecu.c`, then `sim/l2/`, then `platforms/stm32g4/ecu/main.c`.
+5. For the two-stroke: `scenarios/vessel/crash_stop.csv`, `profiles/machines/vessel.yml`, `sim/runtime/include/opencrank/runtime/engine.h` (the plant interface), then `sim/engine_ecs` and `portable/propulsion_ctrl`.
+6. `sim/core` and `sim/engine_ecu`: the physics and the engine's logic.
+7. For Level 2: `portable/engine_ecu/src/ecu.c`, then `sim/l2/`, then `platforms/stm32g4/ecu/main.c`.
 
 ## The checks that guard it
 
-Every one runs in CI unless marked. The full list is in the [README](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/README.md):
+Every one runs in CI unless marked. The full list is in the [README](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/README.md):
 
 - `ctest`: unit, closed-loop and acceptance tests, with gcc and clang, Debug and Release, warnings as errors, plus sanitizers. Tests use a `CHECK` macro, never `assert`, which vanishes in Release builds.
 - `tools/check_portable.sh`: `portable/` built for Cortex-M4F; no foreign symbols except `memcpy`, `memmove`, `memset`, `memcmp`; a **stack budget by call graph** (`tools/stack_budget.py`, at most 1024 B on any path).
-- `tools/check_misra.sh`: cppcheck's MISRA addon on `portable/` against a baseline. Every finding kept is a documented deviation ([docs/misra_deviations.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/misra_deviations.md)). MISRA-*oriented*, not compliant.
-- `tools/mutation_check.sh` and `tools/accept_mutants.sh`: the tests and the acceptance suite must catch deliberate bugs. `mutation_check.sh` has 92 mutations at v0.5.0, one for each claiming rule among them.
-- `tools/check_requirements.py`: every safety requirement SR-1…SR-14 in [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/safety.md) is cited by a test, and every citation exists.
-- `tools/compare_traces.sh` (job `traces`): every scenario's trace byte for byte against the pull request's base. A change on purpose carries the label `behaviour-change`.
+- `tools/check_misra.sh`: cppcheck's MISRA addon on `portable/` against a baseline. Every finding kept is a documented deviation ([docs/misra_deviations.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/misra_deviations.md)). MISRA-*oriented*, not compliant.
+- `tools/mutation_check.sh` and `tools/accept_mutants.sh`: the tests and the acceptance suite must catch deliberate bugs. `mutation_check.sh` has 92 mutations at v0.5.0 and 124 at v0.6.0, one for each claiming rule and for each of SR-15 to SR-25 among them.
+- `tools/check_requirements.py`: every safety requirement SR-1…SR-25 in [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/safety.md) is cited by a test, and every citation exists.
+- `tools/compare_traces.sh` (job `traces`): every scenario's trace, of every machine since v0.6 (F-79), byte for byte against the pull request's base. A change on purpose carries the label `behaviour-change`.
 - `tools/check_dbc.sh`: `open-crank.dbc` against the encoders.
 - `tools/wireviz.sh --check` (job `wiring`): the Level 2 harness diagrams against the pin tables and open-tick's pin file.
 - The firmware (job `firmware`): every STM32 build with the pinned Arm toolchain. ST's CMSIS and HAL are fetched at pinned versions, never copied in, and no CubeMX-generated code is allowed.
@@ -73,8 +82,9 @@ Every one runs in CI unless marked. The full list is in the [README](https://git
 | v0.3.3 | the controller's own DM1; the Level 2 harness checked wire by wire |
 | v0.4.0 | Level 2: your firmware as the engine ECU, in a closed loop on the board |
 | v0.5.0 | two engines on one machine: the machines as profiles, J1939-81 address claiming, the claiming controller on the board |
+| v0.6.0 | a marine two-stroke on a fixed-pitch propeller, its ME-style engine control system and `OC_ME_*` messages, the reference propulsion controller on the board, and the plant interface extracted |
 
-The story behind each is in the [history](../history/). The plan ahead is in its [ROADMAP](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ROADMAP.md).
+The story behind each is in the [history](../history/). The plan ahead is in its [ROADMAP](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ROADMAP.md).
 
 ## Check yourself
 
@@ -103,4 +113,9 @@ On a real crane the machine controller sits between the lever and the pump; that
 The build fails: every value in a profile carries a provenance from the schema's closed set, and the profile compiler refuses a missing or unknown one. If the value changes, the generated table in `docs/parameters.md` differs from the committed one, and the test `parameters_doc` fails until the document is regenerated.
 </details>
 
-**Sources:** open-crank [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/README.md), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md) §2–§7 (§4.6, §4.9 for v0.5), [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md) ("Address claiming"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/CHANGELOG.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ROADMAP.md).
+<details markdown="1"><summary>6. On `vessel`, the engine's status stops reaching the reference propulsion controller. What does the controller do?</summary>
+
+It reports the fault, in its own DM1, but it keeps sending the order: a lost engine status or lever does not cut propulsion (SR-24). It is the same reasoning as the engine control system's, which holds the last order when the bridge goes silent: on a ship, cutting propulsion on a communication fault can be the dangerous choice.
+</details>
+
+**Sources:** open-crank [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/README.md), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md) §2–§7 (§4.6, §4.9 for v0.5; §4.6 and D20 for v0.6), [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/bus-interface.md) ("Address claiming", the two-stroke engine's control interface), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/safety.md) (SR-15 to SR-25), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/CHANGELOG.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ROADMAP.md).

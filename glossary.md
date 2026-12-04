@@ -7,7 +7,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | Term | Meaning | Explained in |
 |---|---|---|
 | **application** | a project that brings a machine and runs on open-tick: open-crank today, open-robots *(planned)* | [open-tick](components/open-tick.md) |
-| **bench** | open-crank's name for its simulated machine as seen from the bus: its engines (one or two since v0.5, each a plant and an engine ECU), the pump and the operator panel | [open-crank](components/open-crank.md) |
+| **bench** | open-crank's name for its simulated machine as seen from the bus: its engines (one or two since v0.5, each a plant and its control unit, behind the plant interface since v0.6), the loads (the pump, a propeller) and the operator's or the bridge's panel | [open-crank](components/open-crank.md) |
 | **behaviour-change** | the label a pull request carries when it changes a scenario's trace on purpose | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **bridge** | what carries signals between the simulation and the DUT: in memory, SocketCAN, or the Tang Nano 20K | [The bridge](concepts/the-bridge.md) |
 | **budget file** | written by every hard run: each timing quantity, declared against measured | [The bridge](concepts/the-bridge.md) |
@@ -29,13 +29,14 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **observable** | a named value the oracle can see, decoded from the DUT's frames, such as `tsc1_override` | [The oracle](concepts/oracle-and-criteria.md) |
 | **oracle** | the grader: pass or fail from what the DUT sends, against criteria | [The oracle](concepts/oracle-and-criteria.md) |
 | **plant** | physics only: `step(state, params, inputs, dt)`; no clock, no I/O, no decisions | [Time, SIL and HIL](concepts/time-sil-hil.md) |
+| **plant interface** | what open-crank's bench needs from any engine (`OcEngine`, `opencrank/runtime/engine.h`, v0.6): take orders, decide, give the loads its speed, move, send frames. Two kinds, four-stroke and two-stroke, dispatched by a tag and a union | [open-crank](components/open-crank.md) |
 | **portable/** | open-crank's zone for code that goes to firmware: three standard headers, `float`, no OS | [open-crank](components/open-crank.md) |
 | **profile** | a machine, or a part of one, described in YAML: parameters, wiring, provenance and fidelity requirements, never equations. open-tick's compiler turns it into C at build time (open-tick v0.5) | [open-tick](components/open-tick.md) |
-| **provenance** | where a value comes from, from a closed set (open-crank's: Inherited, Estimate, Derived, Choice, J1939, Measured); a profile value without one fails the build | [open-crank](components/open-crank.md) |
+| **provenance** | where a value comes from, from a closed set (open-crank's: Inherited, Estimate, Derived, Choice, J1939, Measured, and since v0.6 Published, a figure read as printed in a cited public document); a profile value without one fails the build | [open-crank](components/open-crank.md) |
 | **pull rule** | open-tick builds only what an application's current milestone needs | [open-tick](components/open-tick.md) |
-| **single, twin, mixed** | open-crank's machines: one `d936la6`; two `d936la6`; a `d936la6` and a `d9508a7` (SIL only). `twin_conflict_a_wins` and `twin_conflict_b_wins` are `twin` with both engines wanting `0x00` | [open-crank](components/open-crank.md) |
+| **single, twin, mixed, vessel** | open-crank's machines: one `d936la6`; two `d936la6`; a `d936la6` and a `d9508a7` (SIL only); one `s50me` on a fixed-pitch propeller (v0.6, Level 1 only). `twin_conflict_a_wins` and `twin_conflict_b_wins` are `twin` with both engines wanting `0x00` | [open-crank](components/open-crank.md) |
 | **scenario** | a CSV of time-ordered signal changes and faults | [The oracle](concepts/oracle-and-criteria.md) |
-| **SR-n** | a numbered safety requirement of the reference controller, traced to its tests | [CAN and J1939](concepts/can-and-j1939.md) |
+| **SR-n** | a numbered safety requirement, traced to its tests: SR-1 to SR-14 for the machine controller, SR-15 to SR-25 (v0.6) for the two-stroke's engine control system and the propulsion controller | [CAN and J1939](concepts/can-and-j1939.md) |
 | **step** | one fixed advance of simulated time: 10 ms at Level 1, 1 ms at Level 2 | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **trace** | one CSV row per step of a run | [The oracle](concepts/oracle-and-criteria.md) |
 | **underrun** | a step that finds the bridge's setpoint buffer empty; the bridge holds the last setpoint | [The bridge](concepts/the-bridge.md) |
@@ -57,6 +58,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **FMI** | failure mode identifier: how an SPN has failed | [CAN and J1939](concepts/can-and-j1939.md) |
 | **limp-home** | the controller's response to the engine's amber lamp: at most 1200 rpm and 50 % pump | [CAN and J1939](concepts/can-and-j1939.md) |
 | **NAME** | a J1939 node's 64-bit identity (function, manufacturer, instance, serial number…); it says who a node is, whatever its address | [CAN and J1939](concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus) |
+| **OC_ME_TELEGRAPH, OC_ME_STATUS, OC_ME_BRIDGE** | open-crank's own messages for the two-stroke (v0.6), not J1939 and not MAN's: the remote control's signed order, with a counter and checksum; the engine's state and alarms; the bridge lever | [10. A marine two-stroke](history/10-a-marine-two-stroke.md) |
 | **OC_OPERATOR, OC_PUMP_CMD** | open-crank's own (not J1939) messages for the operator's controls and the pump command | [CAN and J1939](concepts/can-and-j1939.md) |
 | **PGN** | parameter group number: which J1939 message a frame is | [CAN and J1939](concepts/can-and-j1939.md) |
 | **SA** | source address: who sent a J1939 frame. Engine `0x00` (engine B `0x01` on the two-engine machines), controller `0x27`, bench `0xFC` | [CAN and J1939](concepts/can-and-j1939.md) |
@@ -79,8 +81,10 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **HSI** | the STM32's internal RC oscillator; −2658 ppm on the reference board | [Engine basics](concepts/engine-basics.md) |
 | **IWDG** | the STM32's independent watchdog; 100 ms on the reference board | [The bench](components/the-bench.md) |
 | **MISRA C** | coding rules for critical C; open-crank's `portable/` is checked against what cppcheck covers ("MISRA-oriented") | [open-crank](components/open-crank.md) |
+| **ME engine** | MAN B&W's electronically controlled two-stroke: no camshaft, injection and exhaust valves timed electronically per cylinder | [10. A marine two-stroke](history/10-a-marine-two-stroke.md) |
 | **misfire** | a cylinder's injection window that closes without a valid injection | [Engine basics](concepts/engine-basics.md) |
 | **NUCLEO-G431KB** | ST's small board with the STM32G431KB: the reference DUT at both levels | [The bench](components/the-bench.md) |
+| **s50me** | open-crank's third engine (v0.6): modelled on the main engine of the RO-RO ship SHUREI II, a Mitsui-MAN B&W 9S50ME-C, 9 cylinders, 13,470 kW at 127 rpm; it reverses and starts on air; Level 1 only | [open-crank](components/open-crank.md) |
 | **SOI** | start of injection; the reference ECU uses 10° before TDC | [Engine basics](concepts/engine-basics.md) |
 | **Tang Nano 20K** | Sipeed's FPGA board (Gowin GW2AR-18): open-tick's first pin-level bridge | [The bridge](concepts/the-bridge.md) |
 | **TDC** | top dead centre: where a piston is highest; injection happens near the compression TDC | [Engine basics](concepts/engine-basics.md) |
