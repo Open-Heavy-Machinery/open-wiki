@@ -22,9 +22,30 @@ The bus runs at **250 kbit/s**, sampled at 87.5 %. The board's clock is its inte
 
 1. It programs an **echo** firmware and measures the bus round trip: 1000 requests, 0 lost, p99 at most 5 ms.
 2. It programs the reference controller and plays all fifteen scenarios, resetting the board before each one.
-3. It grades each with the oracle, compares every reaction with the reference bench's within one 10 ms step, and reads the worst `mc_step` time over the debugger without stopping the core (4200 cycles, 24.7 µs, on the reference bench).
+3. It grades each with the oracle, compares every reaction with the reference bench's within one 10 ms step, and reads the worst `mc_step` time over the debugger without stopping the core (4206 cycles, 24.7 µs, on the reference bench).
 
 **BENCH OK** means your bench behaves like the reference one. `watchdog_check.sh` separately proves that a hung controller is restarted by the watchdog and comes back in FAULT (SR-11), using a test-only build that hangs on command.
+
+**Other machines: `bench.sh --machine`** (v0.5, v0.6). The same check runs any machine of the simulator against the board. Each machine expects its own controller, so the script programs the firmware that machine needs:
+
+| `--machine` | Firmware on the board | What it is | Scenarios |
+|---|---|---|---|
+| `single` (the default) | `oc-stm32g4-demo` | the reference machine controller (v0.2) | the fifteen in `scenarios/` |
+| `twin`, `mixed`, `twin_conflict_a_wins`, `twin_conflict_b_wins` (v0.5) | `oc-stm32g4-demo-claim` | the same controller built with J1939-81: it claims `0x27` and follows its engine by NAME | 4, 3, 1 and 1, in `scenarios/<machine>/` |
+| `vessel` (v0.6) | `oc-stm32g4-propulsion` | the reference propulsion controller (`portable/propulsion_ctrl`): it follows the bridge lever and sends OC_ME_TELEGRAPH to the two-stroke engine | 9, in `scenarios/vessel/` |
+
+A few things change with the machine:
+
+- **How the script knows the board is alive** after a reset: TSC1 from the reference controller; the pump command from the claiming one, which it sends 250 ms after its claim even with no engine on the bus; OC_ME_TELEGRAPH from the propulsion controller, every 100 ms from the start.
+- **The time it reads:** `pc_step` instead of `mc_step` on the vessel.
+- **The reactions:** the scenarios of the other machines have no reference reactions yet. The report lists their reactions as "no reference", and BENCH OK then rests on the round trip, every criterion and 0 late steps.
+
+**What the board did with them.**
+
+- **The claiming controller** (2026-12-03): every criterion of every scenario of `twin`, `twin_conflict_a_wins`, `twin_conflict_b_wins` and, after the v0.5.0 release, `mixed`, with 0 late steps. Its worst `mc_step` was 4334 cycles (25.5 µs).
+- **The propulsion controller** (2026-12-04): BENCH OK, nine of nine scenarios, 42 of 42 criteria, 0 late steps. Its worst `pc_step` was 3148 cycles (18.5 µs). Right after it, `single` with the reference controller was still BENCH OK.
+
+Both are observations, not bounds. One difference with memory is worth knowing. On the board, the controller starts at its own reset, before the bench, so its once-a-second DM1 falls at another point of the second than in memory. A reaction read from that DM1 can differ from the in-memory run by less than a second, always within its criterion (F-86). The full tables are in open-crank's measurements: [claim-board](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/measurements/2026-12-03-claim-board/README.md), [mixed-board](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/measurements/2026-12-03-mixed-board/README.md), [vessel-board](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/measurements/2026-12-04-vessel-board/README.md).
 
 ## Level 2: the engine ECU on the pins
 
@@ -91,9 +112,14 @@ The wirecheck firmware gives each injector line its own pulse width, a multiple 
 A pull request from a fork would run arbitrary code on the maintainer's machine. Board runs are done by hand and their evidence is committed.
 </details>
 
-<details markdown="1"><summary>4. Why is the injector output on PA8 and not any free pin?</summary>
+<details markdown="1"><summary>4. Why does `bench.sh --machine twin` program a different firmware from the default?</summary>
+
+The two-engine machines expect a controller that claims its address and finds its engine by NAME (J1939-81), and the machine `single` expects one that does not claim. So `twin` needs `oc-stm32g4-demo-claim`, and `single` keeps `oc-stm32g4-demo`. The vessel needs a different controller altogether, the propulsion controller.
+</details>
+
+<details markdown="1"><summary>5. Why is the injector output on PA8 and not any free pin?</summary>
 
 It must be a timer channel that can run a one-pulse output started in hardware by the crank edge: PA8 is TIM1_CH1. The choice of each pin is in WIRING-L2.md.
 </details>
 
-**Sources:** open-crank [platforms/stm32g4/README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/README.md), [WIRING-L2.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/WIRING-L2.md), [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md) (Level 2); open-crank #28–#30 (board automation), #36 (watchdog), #44 (`mc_step` read), #45–#46 (harness), #54–#55 (ECU, closed loop).
+**Sources:** open-crank [platforms/stm32g4/README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/README.md) (and its [v0.6.0 version](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/platforms/stm32g4/README.md), for `flash.sh demo-claim` and `propulsion`), [tools/board/bench.sh](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/tools/board/bench.sh) and [bench_report.py](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/tools/board/bench_report.py) at v0.6.0, the measurements of 2026-12-03 and 2026-12-04 linked above, [WIRING-L2.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/WIRING-L2.md), [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md) (Level 2); open-crank #28–#30 (board automation), #36 (watchdog), #44 (`mc_step` read), #45–#46 (harness), #54–#55 (ECU, closed loop), #60 and #62 (the claiming controller on the board), #66 and #69 (the propulsion controller, `vessel` on the board).
