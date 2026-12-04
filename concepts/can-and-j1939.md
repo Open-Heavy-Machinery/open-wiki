@@ -1,6 +1,6 @@
 # CAN and J1939
 
-Level 1 is all about one bus. This page explains enough of CAN and of SAE J1939 to read open-crank's [bus contract](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md), which remains the reference for every byte.
+Level 1 is all about one bus. This page explains enough of CAN and of SAE J1939 to read open-crank's [bus contract](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/bus-interface.md), which remains the reference for every byte.
 
 ## CAN in five facts
 
@@ -38,7 +38,7 @@ SAE J1939 is the standard that trucks, construction machines and many industrial
 | bench (the operator panel) | `0xFC` | OC_OPERATOR every 20 ms |
 | engine B, on the two-engine machines (v0.5) | `0x01` | the same as the engine; it idles on its own governor, and nothing commands it |
 
-`0x27` was chosen over `0x03`, the first prototype's choice, because `0x03` is the preferred address of a transmission. Choices like this are recorded in open-crank's [ARCHITECTURE.md §4.4](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md).
+`0x27` was chosen over `0x03`, the first prototype's choice, because `0x03` is the preferred address of a transmission. Choices like this are recorded in open-crank's [ARCHITECTURE.md §4.4](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md).
 
 ## The messages that matter
 
@@ -120,11 +120,11 @@ No two nodes of a machine share a NAME, so the NAME, not the address, says who a
 - **Without its engine, it does nothing to it.** If its engine loses its address, or another NAME claims that address, the engine is unbound. Then the controller sends **no TSC1 at all**, so it can never command the wrong engine, and in RUN it faults ("engine address lost").
 - **If another node wins `0x27`,** the controller sends Cannot Claim once and goes silent: no TSC1, no pump command, no DM1. The engine returns to idle through its 200 ms TSC1 timeout. The scenario `twin/mc_address_lost` plays this.
 
-**The values have sources, or say they have none.** SAE J1939-81 is paywalled. open-crank's [bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md#address-claiming-j1939-81) cites the Linux kernel's J1939 stack and AgIsoStack++ for each layout and value, and marks the rest **unverified**: the controller's function code (30, "management computer #1"), and a manufacturer code (2047) assigned to no one.
+**The values have sources, or say they have none.** SAE J1939-81 is paywalled. open-crank's [bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/bus-interface.md#address-claiming-j1939-81) cites the Linux kernel's J1939 stack and AgIsoStack++ for each layout and value, and marks the rest **unverified**: the controller's function code (30, "management computer #1"), and a manufacturer code (2047) assigned to no one.
 
 ## The bus dictionary: a DBC
 
-A **DBC** file is the industry's machine-readable description of a bus: every message, signal, scale and period. open-crank ships [`open-crank.dbc`](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/open-crank.dbc) since v0.3.2.
+A **DBC** file is the industry's machine-readable description of a bus: every message, signal, scale and period. open-crank ships [`open-crank.dbc`](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/open-crank.dbc) since v0.3.2.
 
 - **The DBC is a copy, and the contract is still `bus-interface.md`.** CI checks that the two agree: it encodes frames with open-crank's own encoders and decodes them with the DBC (cantools), signal by signal.
 - It also checks that nine deliberate errors in the DBC are caught.
@@ -167,4 +167,4 @@ The one with the lower NAME. The other, which cannot pick another address, sends
 Because on a shared bus an address can change hands. If it trusted `0x00`, a second engine that won `0x00` would get its TSC1. By NAME it binds only to its own engine, and without it it sends no TSC1 at all.
 </details>
 
-**Sources:** open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md) (including "Address claiming"), its [v0.6.0 version](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/bus-interface.md) ("The two-stroke engine's control interface"), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/safety.md) (SR-5, SR-10, SR-12, SR-13), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md) §4.4; open-crank #35 (TSC1 counter and checksum), #38 (DM1 over BAM), #40 (the DBC), #43 (the controller's DM1), #58 (the J1939-81 codec), #59 and #60 (claiming in the engines and the controller).
+**Sources:** open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/bus-interface.md) (including "Address claiming" and "The two-stroke engine's control interface"), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/docs/safety.md) (SR-5, SR-10, SR-12, SR-13), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md) §4.4; open-crank #35 (TSC1 counter and checksum), #38 (DM1 over BAM), #40 (the DBC), #43 (the controller's DM1), #58 (the J1939-81 codec), #59 and #60 (claiming in the engines and the controller).

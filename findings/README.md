@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 86 findings recorded from 2026-11-22 to 2026-12-04, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 87 findings recorded from 2026-11-22 to 2026-12-04, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -111,12 +111,13 @@ This is the public catalogue of the 86 findings recorded from 2026-11-22 to 2026
 | F-84 | 12-04 | open-crank #70 | Own: a ready comment gave a total (35 scenarios) that its own parts did not add up to (31) | the numbers pass covers every text that goes to GitHub, ready comments included; a total is written with its parts | fixed; rule |
 | F-85 | 12-04 | open-crank #67–#71 | CI took about 22 min: the `vcan` suite runs in real time, and every mutation ran the tests serially, twice | #71: both jobs in four shards, the tests in parallel; about 6 min, nothing under test changed | fixed |
 | F-86 | 12-04 | open-crank #69 | On the board, `vessel`'s reactions read from the controller's DM1 differ from memory by less than 1 s, and two read from the order by 70 ms, all within their criteria | the DM1's: the board starts before the bench, so its once-a-second DM1 falls elsewhere in the second; the 70 ms not traced in v0.6 | known limit; open |
+| F-87 | 12-04 | website #20 | Own: a ready comment said 31 links had been checked; the check had passed 30 (27 into open-crank, 3 into open-tick) and skipped the site's own licence | F-84's numbers pass runs on the draft of every comment, before it is posted; a count of checks counts only those that passed, with its parts | rule |
 
 ## By the numbers
 
-Of the 86:
+Of the 87:
 
-- **34 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **35 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
