@@ -1,6 +1,6 @@
 # Key decisions
 
-The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D19 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
+The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D20 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
 
 ## How decisions are made
 
@@ -81,6 +81,18 @@ The decisions that shape the projects, each with its reason and the chapter that
 | The controller follows its engine by NAME, and sends no TSC1 without it | an address can change hands on a shared bus; it must never command the wrong engine | [9](history/09-two-engines.md) |
 | `single` does not claim, and neither does the controller there | its traces stay byte-identical to v0.4.0 | [9](history/09-two-engines.md) |
 
+### A marine two-stroke
+
+| Decision | Why | Chapter |
+|---|---|---|
+| The two-stroke's device under test is the bridge's remote control; a simulated engine control system answers it | it mirrors Level 1's machine controller and engine ECU, and keeps one meaning of "device under test" | [10](history/10-a-marine-two-stroke.md) |
+| The two-stroke speaks open-crank's own `OC_ME_*` messages, not J1939 | J1939 is not how that engine is controlled, and the real interface is proprietary; CAN keeps every tool working | [10](history/10-a-marine-two-stroke.md) |
+| Build the second plant first, then extract the plant interface from the code | with one plant any interface is a guess; every earlier trace stays byte-identical (D19) | [10](history/10-a-marine-two-stroke.md) |
+| The plant interface is a tag and a union, not function pointers (D20) | the bench holds engines by value, so a new kind changes `engine.h` anyway; `-Wswitch` names every call that misses it | [10](history/10-a-marine-two-stroke.md) |
+| When the bridge's orders stop, the engine holds the last order and raises an alarm | cutting propulsion on a communication fault can be the dangerous choice on a ship; the project's design, not a class rule | [10](history/10-a-marine-two-stroke.md) |
+| A real ship's engine, from its class register and the maker's public documents; what no source gives is an Estimate, said so | a fact about a real engine is read in a cited source, never recalled (F-76, F-80) | [10](history/10-a-marine-two-stroke.md) |
+| No ship speed, and Level 1 only | the hull and the electronically timed cylinders are models of their own; both are stated limits | [10](history/10-a-marine-two-stroke.md) |
+
 ### Process
 
 | Decision | Why | Chapter |
@@ -113,11 +125,12 @@ Decisions are not sacred. This is what changed, and the reason that changed it.
 | cam taken only in CRANK | remembered while counting teeth | sync took 3.4 revolutions at worst, not 3 (F-50) | [8](history/08-level-2.md) |
 | DUT-to-plant delay 17.3 ms; dip limit 1227 rpm | 31.2 ms declared, 30 steps modelled; 1207 rpm | the board showed 29–30 ms (F-55) | [8](history/08-level-2.md) |
 | the BL616's resets blamed on USB autosuspend | ruled out, cause unknown | they continued with power management off (F-58) | [8](history/08-level-2.md) |
-
 | open-tick's v0.5 criterion 1: two-engine traces equal "the hand-written version" | two runs of each are identical | that version did not exist | [9](history/09-two-engines.md) |
 | the controller's claim expected to leave the traces unchanged, since it comes before the 500 ms run confirmation | the two-engine traces changed, as [#60](https://github.com/Open-Heavy-Machinery/open-crank/pull/60) explains; `single` does not claim | the 250 ms wait holds back the first TSC1, pump command and DM1 | [9](history/09-two-engines.md) |
-
 | the controller sends Address Claimed, then a Request | the Request first | after a claim, only answers may be sent for 250 ms, and a Request is not an answer | [9](history/09-two-engines.md) |
+| the engine ID `9s50me` | `s50me` | a profile's name cannot start with a digit | [10](history/10-a-marine-two-stroke.md) |
+| a telegraph order with start and stop bits | the order alone starts (non-zero from stop), stops (zero) and reverses (the opposite sign) | as on an engine telegraph | [10](history/10-a-marine-two-stroke.md) |
+
 ## Check yourself
 
 <details markdown="1"><summary>1. Name the three questions of the decision test.</summary>
@@ -130,9 +143,9 @@ Closer to real firmware? Any board, or only mine? Cheap to undo?
 For example: the DUT-to-plant delay was declared 17.3 ms, and the board's captures arrived 29–30 ms late (F-55). The declaration became 31.2 ms, the model 30 steps, and the criteria limits were re-derived.
 </details>
 
-<details markdown="1"><summary>3. Why is there no generic plant interface yet?</summary>
+<details markdown="1"><summary>3. Why was the plant interface not written before v0.6?</summary>
 
-With one plant any abstraction is a guess (ARCHITECTURE §9). It will be extracted in v0.6 from what the diesel and the marine two-stroke actually share.
+With one plant any abstraction is a guess (ARCHITECTURE §9). It was extracted in v0.6, from the code that ran the diesel and the marine two-stroke side by side, with every earlier trace byte-identical.
 </details>
 
-**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-03.
+**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-04.

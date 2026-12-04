@@ -1,6 +1,6 @@
 # 9. Two engines and profiles (2026-12-03)
 
-**Covers:** open-tick v0.5 (profiles), open-crank v0.5 (two engines on one machine, J1939-81 address claiming), and the `v0.5.0` releases of both. **Before:** [8. Level 2](08-level-2.md). **Next:** [10. What comes next](10-whats-next.md). The bus ideas are in [CAN and J1939](../concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus).
+**Covers:** open-tick v0.5 (profiles), open-crank v0.5 (two engines on one machine, J1939-81 address claiming), and the `v0.5.0` releases of both. **Before:** [8. Level 2](08-level-2.md). **Next:** [10. A marine two-stroke](10-a-marine-two-stroke.md). The bus ideas are in [CAN and J1939](../concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus).
 
 ## The problem
 

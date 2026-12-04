@@ -2,16 +2,16 @@
 
 How the [Open Heavy Machinery](https://open-heavy-machinery.github.io) projects fit together, how they came to be, and why they are the way they are.
 
-The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
+The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
 
 - the system as a whole;
 - the ideas you need to read it;
 - the story of how it was built: what was tried, what broke and what each failure changed;
 - how a maintainer and an AI agent built it together.
 
-**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (`v0.5.0`, or `v0.4.0` where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
+**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v0.6.0` and open-tick's `v0.5.0`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
 
-**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), and brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming.** Anything marked *(planned)* does not exist yet.
+**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming, and to open-crank v0.6.0 (2026-12-04): a marine two-stroke and the plant interface.** Anything marked *(planned)* does not exist yet.
 
 ## Three ways to read it
 
