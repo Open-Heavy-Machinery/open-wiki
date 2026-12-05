@@ -8,6 +8,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 |---|---|---|
 | **application** | a project that brings a machine and runs on open-tick: open-crank today, open-robots *(planned)* | [open-tick](components/open-tick.md) |
 | **bench** | open-crank's name for its simulated machine as seen from the bus: its engines (one or two since v0.5, up to four since v0.7, each a plant and its control unit, behind the plant interface since v0.6), the loads (the pump, a propeller, an electrical plant, behind the load port since v0.7) and the operator's or the bridge's panel | [open-crank](components/open-crank.md) |
+| **anti-stall** | the reference machine controller's limit on the pump command when the engine's speed falls short of its own request (v0.8, SR-36) | [12. Level 1 governs Level 2](history/12-level-1-governs-level-2.md) |
 | **behaviour-change** | the label a pull request carries when it changes a scenario's trace on purpose | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **bridge** | what carries signals between the simulation and the DUT: in memory, SocketCAN, or the Tang Nano 20K | [The bridge](concepts/the-bridge.md) |
 | **budget file** | written by every hard run: each timing quantity, declared against measured | [The bridge](concepts/the-bridge.md) |
@@ -16,6 +17,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **driver** | what decides how fast simulated time passes: free-run, paced, virtual, hard | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **DUT** | device under test: the firmware being developed. Never part of open-tick | [The big picture](big-picture.md) |
 | **DUT-to-plant delay** | how late the plant learns what the DUT did in a hard run: (H + 1) × step + 2 × cycle + round trip, 31.2 ms at Level 2 | [The bridge](concepts/the-bridge.md) |
+| **external controller** | the Level 2 loop's mode where the machine controller is not inside the loop but another process or board on the bus (v0.8): `open-crank-mc` on `vcan` or `can0` | [12. Level 1 governs Level 2](history/12-level-1-governs-level-2.md) |
 | **F-n** | a numbered finding: a failure, known limit or mistake, with its evidence and the decision it caused | [Findings](findings/) |
 | **fidelity contract** | the machine's needs against the bridge's guarantees, checked before a run; a run that cannot be faithful is refused (exit 5) | [The bridge](concepts/the-bridge.md) |
 | **frame log** | every CAN frame of a run, with logical time `t_s` and bus time `t_bus_s` | [The oracle](concepts/oracle-and-criteria.md) |
@@ -43,6 +45,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **trace** | one CSV row per step of a run | [The oracle](concepts/oracle-and-criteria.md) |
 | **underrun** | a step that finds the bridge's setpoint buffer empty; the bridge holds the last setpoint | [The bridge](concepts/the-bridge.md) |
 | **verdict file** | one CSV row per criterion: status, window, reaction | [The oracle](concepts/oracle-and-criteria.md) |
+| **work speed** | the speed the reference controller asks the engine for, at least, while the lever asks for flow: 1000 rpm (v0.8) | [12. Level 1 governs Level 2](history/12-level-1-governs-level-2.md) |
 
 ## CAN and J1939
 
