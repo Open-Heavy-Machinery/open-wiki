@@ -103,7 +103,7 @@ The decisions that shape the projects, each with its reason and the chapter that
 | TSC1 to each set every 20 ms, two sets per step | a step's frames fit the reference board's three transmit buffers; a Choice, not a J1939 rate | [11](history/11-a-ships-power-plant.md) |
 | The load port written down, with the pump, the propeller and the electrical plant behind it | the first load on several engines is the shape of the post-1.0 co-simulation; its contract is rehearsed in deterministic C | [11](history/11-a-ships-power-plant.md) |
 | When the switchboard's status is lost, the PMS holds its requests and sends no order | acting blind on a communication fault can be the dangerous choice on a ship, as in v0.6 | [11](history/11-a-ships-power-plant.md) |
-| The order to v1.0: Level 1 governs Level 2 (v0.8), the crane's kinematics (v0.9), the embedded control API (v1.0) | v1.0 is your firmware at both levels at once; power limiting and anti-stall act on the torque the engine ECU reports, so they go inside v0.8 | [12](history/12-whats-next.md) |
+| The order to v1.0: Level 1 governs Level 2 (v0.8), the crane's kinematics (v0.9), the embedded control API (v1.0) | v1.0 is your firmware at both levels at once; the crane's anti-stall goes inside v0.8: it limits the pump on the engine speed the engine ECU reports, as the sources read do, not on its reported torque | [12](history/12-whats-next.md) |
 
 ### Process
 
