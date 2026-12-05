@@ -1,6 +1,6 @@
 # History
 
-How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, to a marine two-stroke on 2026-12-04, and to a ship's power plant on 2026-12-05. Each chapter tells one era the same way:
+How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, to a marine two-stroke on 2026-12-04, to a ship's power plant on 2026-12-05, and to Level 1 governing Level 2 the same day. Each chapter tells one era the same way:
 
 - the problem;
 - what was decided, and why;
@@ -22,7 +22,8 @@ The ideas themselves are explained in the [concept pages](../concepts/); here is
 | [9. Two engines and profiles](09-two-engines.md) | 12-03 | open-tick v0.5.0-beta.1, beta.2, v0.5.0; open-crank v0.5.0 | the machine becomes a reviewable file; engines and controller find each other by NAME |
 | [10. A marine two-stroke](10-a-marine-two-stroke.md) | 12-04 | open-crank v0.6.0 | a ship's engine on its own protocol; the plant interface read from two real plants |
 | [11. A ship's power plant](11-a-ships-power-plant.md) | 12-05 | open-crank v0.7.0 | four generator sets on one bus, a PMS as the device under test, the load port written down |
-| [12. What comes next](12-whats-next.md) | — | *(planned)* | Level 1 governs Level 2, the crane's kinematics, v1.0, Renode |
+| [12. Level 1 governs Level 2](12-level-1-governs-level-2.md) | 12-05 | open-crank v0.8.0 | a machine controller and an engine ECU as devices under test in one loop, on the board; anti-stall on a lever step |
+| [13. What comes next](13-whats-next.md) | — | *(planned)* | the crane's kinematics, v1.0, Renode |
 
 The decisions that run through every chapter, and the ones that were reversed, are collected in [Key decisions](../decisions.md).
 
@@ -51,7 +52,9 @@ The decisions that run through every chapter, and the ones that were reversed, a
        vessel on the board; open-crank v0.6.0; CI 22 → 6 min
 12-05  the v0.7 design and the order to v1.0; four engines and the fallback speed;
        the load port, sim/elec and power; OC_EP_* and the switchboard on the bus;
-       the reference PMS; the PMS on the board, 36.9 % bus load; open-crank v0.7.0
+       the reference PMS; the PMS on the board, 36.9 % bus load; open-crank v0.7.0;
+       the v0.8 design; the external-controller mode; anti-stall, F-101 and the work speed;
+       Level 1 governs Level 2 on the board, 74 of 74; open-crank v0.8.0
 ```
 
 ## Where this story comes from

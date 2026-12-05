@@ -1,6 +1,6 @@
 # 11. A ship's power plant (2026-12-05)
 
-**Covers:** open-crank v0.7 (the electrical plant of a ship, a power management system as the device under test, and the load port) and its `v0.7.0` release. open-tick did not change: open-crank v0.7.0 is built on open-tick v0.5.0. **Before:** [10. A marine two-stroke](10-a-marine-two-stroke.md). **Next:** [12. What comes next](12-whats-next.md).
+**Covers:** open-crank v0.7 (the electrical plant of a ship, a power management system as the device under test, and the load port) and its `v0.7.0` release. open-tick did not change: open-crank v0.7.0 is built on open-tick v0.5.0. **Before:** [10. A marine two-stroke](10-a-marine-two-stroke.md). **Next:** [12. Level 1 governs Level 2](12-level-1-governs-level-2.md).
 
 ## The problem
 
@@ -15,7 +15,7 @@ open-crank v0.7 asked two questions:
 
 ## The design: one session, before any code
 
-The design was settled with the maintainer in one session, with nothing built, as for v0.5 and v0.6. The same session fixed the order to v1.0 (chapter 12). The decisions that shaped v0.7:
+The design was settled with the maintainer in one session, with nothing built, as for v0.5 and v0.6. The same session fixed the order to v1.0 (chapter 13). The decisions that shaped v0.7:
 
 | Decision | Why |
 |---|---|

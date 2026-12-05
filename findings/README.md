@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 100 findings recorded from 2026-11-22 to 2026-12-05, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 101 findings recorded from 2026-11-22 to 2026-12-05, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -122,9 +122,10 @@ This is the public catalogue of the 100 findings recorded from 2026-11-22 to 202
 | F-95 | 12-05 | open-crank #77, board | The host's SocketCAN transmit queue (default 10) silently lost 7 of `power`'s 17 frames at each whole second; a scenario still passed | `txqueuelen 64`, and the bench script refuses less than 32; counting failed sends in the runners is accepted, not built | fixed (bench); open |
 | F-96 | 12-05 | open-crank #76, #77 | `power`'s reactions that wait for a set to synchronise differ by up to 5.8 s between runs, on `vcan` and on the board, all inside their windows | reported; windows unchanged | open |
 | F-97 | 12-05 | open-rig #7 | Own: a PR changed the DBC's message count (13 → 22) and failed CI's page check on it; the local tests in its description had left that check out | before a push, every CI step the change touches is run locally, taken from the workflow | fixed; rule |
-| F-98 | 12-05 | open-crank v0.8, design | A hoist lever step at 750 or 1000 rpm with 250–300 bar pulls the engine to 386–399 rpm within 1.1 s, before boost builds, and the reference controller stops in FAULT stall; no scenario had driven a stall | v0.8's anti-stall on speed, a power cap and a rate limit in the reference controller, with lever-step scenarios | known limit |
+| F-98 | 12-05 | open-crank v0.8, design | A hoist lever step at 750 or 1000 rpm with 250–300 bar pulls the engine to 386–399 rpm within 1.1 s, before boost builds, and the reference controller stops in FAULT stall; no scenario had driven a stall | v0.8's anti-stall on speed, a power cap and a rate limit in the reference controller, with lever-step scenarios | fixed (open-crank v0.8.0) |
 | F-99 | 12-05 | open-crank v0.8, design | The two engine ECUs report torque differently: the reference ECU sends its governor's fuel % in SPN 512 and 513, the simulated ECU indicated torque over the reference torque, as J1939 defines it | v0.8's law uses speed, not reported torque; written as a limit in v0.8, changing it decided in v1.0 | known limit |
 | F-100 | 12-05 | open-crank v0.8, design | Own: a question to the maintainer gave the next safety requirement's number from memory, "to be checked"; it was already taken | a number in a question is computed before the question is asked | fixed; rule |
+| F-101 | 12-05 | open-crank #82 | In the Level 2 loop the reference ECU's governor and the bridge's 30-step delay from the ECU to the plant oscillate at low speed under a heavy pump load, with no controller law: at 750 rpm above about 410 Nm (478–1147 rpm at 633 Nm); stable at 1000 rpm with the full 743 Nm, and in the Level 1 SIL | the controller's work speed, 1000 rpm while the lever asks for flow (the maintainer's choice); the reference ECU unchanged in v0.8 | known limit |
 
 ## By the numbers
 
