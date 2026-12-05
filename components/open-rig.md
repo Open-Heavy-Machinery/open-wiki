@@ -54,7 +54,7 @@ Links can name the files to load, such as `index.html?a=examples/hoist_step.csv&
 
 ## What it is not yet
 
-The first plan described open-rig as a kinematic view of the machine, fed live over a WebSocket. That is *(planned)*; today it is a viewer of recorded runs, and its cluster replays them. It drives nothing. The repository's GitHub description still says the old plan.
+The first plan described open-rig as a kinematic view of the machine, fed live over a WebSocket. That is *(planned)*; today it is a viewer of recorded runs, and its cluster replays them. The kinematic view is now specified, still without anything live: a side and a top view at the play head, drawn as a chain of joints (revolute, revolute, prismatic, rope) from trace columns that the application's layout names, with no machine name in open-rig's code. It comes with open-crank v0.9's crane; its ROADMAP leaves it unnumbered, and the maintainer chose to number it v0.5 when it is built ([open-rig #8](https://github.com/Open-Heavy-Machinery/open-rig/pull/8)). It drives nothing. The repository's GitHub description still says the old plan.
 
 ## Check yourself
 
@@ -83,4 +83,4 @@ No: it becomes stale after 3 × 1000 ms = 3 s of silence. At 2.5 s it shows its 
 Because it shows what the machine said on the bus, as a cab would: a frame lost on the way, or a message that stopped, shows up as an old value. The trace holds the plant's truth, which no cab sees.
 </details>
 
-**Sources:** open-rig [README.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.4/README.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.4/ROADMAP.md); open-tick [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/ROADMAP.md) (v0.2.1, v0.3.1); open-rig #2 (verdicts), #3 (the bus view), #4 (the DM1 over BAM example), #5 (the cluster); open-crank #56 (the DBC's SPN attributes and the `cluster` block).
+**Sources:** open-rig [README.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.4/README.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.4/ROADMAP.md) and [ROADMAP.md at `8f1588b`](https://github.com/Open-Heavy-Machinery/open-rig/blob/8f1588b/ROADMAP.md) (the kinematic view, #8); open-tick [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/ROADMAP.md) (v0.2.1, v0.3.1); open-rig #2 (verdicts), #3 (the bus view), #4 (the DM1 over BAM example), #5 (the cluster); open-crank #56 (the DBC's SPN attributes and the `cluster` block).
