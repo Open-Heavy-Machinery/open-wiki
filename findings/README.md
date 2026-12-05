@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 87 findings recorded from 2026-11-22 to 2026-12-04, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 97 findings recorded from 2026-11-22 to 2026-12-05, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -112,14 +112,24 @@ This is the public catalogue of the 87 findings recorded from 2026-11-22 to 2026
 | F-85 | 12-04 | open-crank #67–#71 | CI took about 22 min: the `vcan` suite runs in real time, and every mutation ran the tests serially, twice | #71: both jobs in four shards, the tests in parallel; about 6 min, nothing under test changed | fixed |
 | F-86 | 12-04 | open-crank #69 | On the board, `vessel`'s reactions read from the controller's DM1 differ from memory by less than 1 s, and two read from the order by 70 ms, all within their criteria | the DM1's: the board starts before the bench, so its once-a-second DM1 falls elsewhere in the second; the 70 ms not traced in v0.6 | known limit; open |
 | F-87 | 12-04 | website #20 | Own: a ready comment said 31 links had been checked; the check had passed 30 (27 into open-crank, 3 into open-tick) and skipped the site's own licence | F-84's numbers pass runs on the draft of every comment, before it is posted; a count of checks counts only those that passed, with its parts | rule |
+| F-88 | 12-05 | open-crank #74 | Own: the design's generator synchronising coefficient (1.0 pu/rad) was chosen so the integrator's mode was slow, not from the machine; a set alone slipped a pole at 1.95 pu of load | 2.5 pu/rad (Estimate); a model coefficient takes its value from the thing modelled, and the step's stability is then checked by a test | fixed; rule |
+| F-89 | 12-05 | open-crank #75 | Own: the design's overload trip (110 % for 10 s) was written without checking the model; one `aux4s` gives at most about 104 % of its generator, so it could never trip | 102 % for 10 s (Estimate); a protection setting is checked against what the model can reach before it is written down | fixed; rule |
+| F-90 | 12-05 | open-crank, open-wiki, website | Counts in public text left stale by later PRs: the DBC check's errors (14, 9, 26 where it was 19 or 27), the site's mutations (124 where it was 185), and "no controller runs yet" on `power` | each page PR does a numbers pass against the release (F-62); the last two lines in open-crank #80 | fixed; open (open-crank #80) |
+| F-91 | 12-05 | open-crank #76 | `open-crank-sil` and `open-crank-accept` sent at most 8 frames a step; on `vcan`, `twin` lost its operator frame at each whole second, unseen by any criterion | the runners use the bench's own limit, 32 frames | fixed |
+| F-92 | 12-05 | open-crank #76 | open-tick's oracle allows 16 observables per table; `power` needs 15 of its own | an oracle table per machine kind; open-tick unchanged | known limit |
+| F-93 | 12-05 | open-crank #76 | Two mutation survivors in the PMS, each a guard hidden by another; one rule could also hold a permitted set forever | a test for the first; the second rule removed and its mutation retargeted; a survivor is read for both a missing test and a needless rule | fixed |
+| F-94 | 12-05 | open-crank #76 | `gh pr create --label` adds the label after the `opened` event, so a CI job reading the label from the event did not see it | close and reopen the draft: the `reopened` event carries the label | worked around; rule |
+| F-95 | 12-05 | open-crank #77, board | The host's SocketCAN transmit queue (default 10) silently lost 7 of `power`'s 17 frames at each whole second; a scenario still passed | `txqueuelen 64`, and the bench script refuses less than 32; counting failed sends in the runners is accepted, not built | fixed (bench); open |
+| F-96 | 12-05 | open-crank #76, #77 | `power`'s reactions that wait for a set to synchronise differ by up to 5.8 s between runs, on `vcan` and on the board, all inside their windows | reported; windows unchanged | open |
+| F-97 | 12-05 | open-rig #7 | Own: a PR changed the DBC's message count (13 → 22) and failed CI's page check on it; the local tests in its description had left that check out | before a push, every CI step the change touches is run locally, taken from the workflow | fixed; rule |
 
 ## By the numbers
 
-Of the 87:
+Of the 97:
 
-- **35 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **38 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
 
-**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-04); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
+**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-05); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
