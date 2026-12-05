@@ -1,6 +1,6 @@
 # History
 
-How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, and to a marine two-stroke on 2026-12-04. Each chapter tells one era the same way:
+How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, to a marine two-stroke on 2026-12-04, and to a ship's power plant on 2026-12-05. Each chapter tells one era the same way:
 
 - the problem;
 - what was decided, and why;
@@ -21,7 +21,8 @@ The ideas themselves are explained in the [concept pages](../concepts/); here is
 | [8. Level 2](08-level-2.md) | 11-27, 28 | open-crank v0.4.0; open-tick v0.4.0 | the NUCLEO as the engine ECU, in a closed loop, 29 of 29 criteria |
 | [9. Two engines and profiles](09-two-engines.md) | 12-03 | open-tick v0.5.0-beta.1, beta.2, v0.5.0; open-crank v0.5.0 | the machine becomes a reviewable file; engines and controller find each other by NAME |
 | [10. A marine two-stroke](10-a-marine-two-stroke.md) | 12-04 | open-crank v0.6.0 | a ship's engine on its own protocol; the plant interface read from two real plants |
-| [11. What comes next](11-whats-next.md) | — | *(planned)* | power management, Renode |
+| [11. A ship's power plant](11-a-ships-power-plant.md) | 12-05 | open-crank v0.7.0 | four generator sets on one bus, a PMS as the device under test, the load port written down |
+| [12. What comes next](12-whats-next.md) | — | *(planned)* | Level 1 governs Level 2, the crane's kinematics, v1.0, Renode |
 
 The decisions that run through every chapter, and the ones that were reversed, are collected in [Key decisions](../decisions.md).
 
@@ -48,6 +49,9 @@ The decisions that run through every chapter, and the ones that were reversed, a
 12-04  the v0.6 design; s50me and the propeller; the engine control system and OC_ME_*;
        the propulsion controller; vessel; the plant interface extracted, byte-identical;
        vessel on the board; open-crank v0.6.0; CI 22 → 6 min
+12-05  the v0.7 design and the order to v1.0; four engines and the fallback speed;
+       the load port, sim/elec and power; OC_EP_* and the switchboard on the bus;
+       the reference PMS; the PMS on the board, 36.9 % bus load; open-crank v0.7.0
 ```
 
 ## Where this story comes from

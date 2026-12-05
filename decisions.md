@@ -1,6 +1,6 @@
 # Key decisions
 
-The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D20 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
+The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D20 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
 
 ## How decisions are made
 
@@ -93,6 +93,18 @@ The decisions that shape the projects, each with its reason and the chapter that
 | A real ship's engine, from its class register and the maker's public documents; what no source gives is an Estimate, said so | a fact about a real engine is read in a cited source, never recalled (F-76, F-80) | [10](history/10-a-marine-two-stroke.md) |
 | No ship speed, and Level 1 only | the hull and the electronically timed cylinders are models of their own; both are stated limits | [10](history/10-a-marine-two-stroke.md) |
 
+### A ship's power plant
+
+| Decision | Why | Chapter |
+|---|---|---|
+| The same ship's four generator sets, each the existing four-stroke kind of engine with a new profile | a set's engine has no physics the four-stroke lacks; v0.7 tests the loads and the coupling, not the plant interface | [11](history/11-a-ships-power-plant.md) |
+| The device under test is a PMS: TSC1 to the sets, open-crank's own `OC_EP_*` to the switchboard | J1939's generator-set messages are in a paid standard, and the manual read leaves most resolutions out | [11](history/11-a-ships-power-plant.md) |
+| Frequency, active power and synchronising only; voltage regulators ideal | that is what a PMS acts on through the governors; voltage would be a second model, a stated limit | [11](history/11-a-ships-power-plant.md) |
+| TSC1 to each set every 20 ms, two sets per step | a step's frames fit the reference board's three transmit buffers; a Choice, not a J1939 rate | [11](history/11-a-ships-power-plant.md) |
+| The load port written down, with the pump, the propeller and the electrical plant behind it | the first load on several engines is the shape of the post-1.0 co-simulation; its contract is rehearsed in deterministic C | [11](history/11-a-ships-power-plant.md) |
+| When the switchboard's status is lost, the PMS holds its requests and sends no order | acting blind on a communication fault can be the dangerous choice on a ship, as in v0.6 | [11](history/11-a-ships-power-plant.md) |
+| The order to v1.0: Level 1 governs Level 2 (v0.8), the crane's kinematics (v0.9), the embedded control API (v1.0) | v1.0 is your firmware at both levels at once; power limiting and anti-stall act on the torque the engine ECU reports, so they go inside v0.8 | [12](history/12-whats-next.md) |
+
 ### Process
 
 | Decision | Why | Chapter |
@@ -130,6 +142,9 @@ Decisions are not sacred. This is what changed, and the reason that changed it.
 | the controller sends Address Claimed, then a Request | the Request first | after a claim, only answers may be sent for 250 ms, and a Request is not an answer | [9](history/09-two-engines.md) |
 | the engine ID `9s50me` | `s50me` | a profile's name cannot start with a digit | [10](history/10-a-marine-two-stroke.md) |
 | a telegraph order with start and stop bits | the order alone starts (non-zero from stop), stops (zero) and reverses (the opposite sign) | as on an engine telegraph | [10](history/10-a-marine-two-stroke.md) |
+| a synchronising power of 1.0 pu/rad, chosen for the 10 ms step | 2.5 pu/rad, from a transient reactance near 0.4 pu (Estimate) | a set alone slipped a pole at 1.95 times its rated load | [11](history/11-a-ships-power-plant.md) |
+| an overload trip at 110 % | 102 % for 10 s (Estimate) | one set gives at most about 104 % of its rating, so 110 % could never trip | [11](history/11-a-ships-power-plant.md) |
+| "a lower set closes first" onto a dead bus | removed; one close at a time is the guard | the rule could hold a permitted set behind one that never gets permission | [11](history/11-a-ships-power-plant.md) |
 
 ## Check yourself
 
@@ -148,4 +163,4 @@ For example: the DUT-to-plant delay was declared 17.3 ms, and the board's captur
 With one plant any abstraction is a guess (ARCHITECTURE §9). It was extracted in v0.6, from the code that ran the diesel and the marine two-stroke side by side, with every earlier trace byte-identical.
 </details>
 
-**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-04.
+**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-05.
