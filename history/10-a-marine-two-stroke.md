@@ -1,6 +1,6 @@
 # 10. A marine two-stroke (2026-12-04)
 
-**Covers:** open-crank v0.6 (a marine two-stroke, its own control interface, and the plant interface extracted) and its `v0.6.0` release. open-tick did not change: open-crank v0.6.0 is built on open-tick v0.5.0. **Before:** [9. Two engines and profiles](09-two-engines.md). **Next:** [11. What comes next](11-whats-next.md).
+**Covers:** open-crank v0.6 (a marine two-stroke, its own control interface, and the plant interface extracted) and its `v0.6.0` release. open-tick did not change: open-crank v0.6.0 is built on open-tick v0.5.0. **Before:** [9. Two engines and profiles](09-two-engines.md). **Next:** [11. A ship's power plant](11-a-ships-power-plant.md).
 
 ## The problem
 

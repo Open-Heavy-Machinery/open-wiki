@@ -7,7 +7,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | Term | Meaning | Explained in |
 |---|---|---|
 | **application** | a project that brings a machine and runs on open-tick: open-crank today, open-robots *(planned)* | [open-tick](components/open-tick.md) |
-| **bench** | open-crank's name for its simulated machine as seen from the bus: its engines (one or two since v0.5, each a plant and its control unit, behind the plant interface since v0.6), the loads (the pump, a propeller) and the operator's or the bridge's panel | [open-crank](components/open-crank.md) |
+| **bench** | open-crank's name for its simulated machine as seen from the bus: its engines (one or two since v0.5, up to four since v0.7, each a plant and its control unit, behind the plant interface since v0.6), the loads (the pump, a propeller, an electrical plant, behind the load port since v0.7) and the operator's or the bridge's panel | [open-crank](components/open-crank.md) |
 | **behaviour-change** | the label a pull request carries when it changes a scenario's trace on purpose | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **bridge** | what carries signals between the simulation and the DUT: in memory, SocketCAN, or the Tang Nano 20K | [The bridge](concepts/the-bridge.md) |
 | **budget file** | written by every hard run: each timing quantity, declared against measured | [The bridge](concepts/the-bridge.md) |
@@ -24,19 +24,21 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **INVALID** | a run with late steps: no verdict, exit 3 | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **Level 1 / Level 2** | the DUT is the machine's controller on CAN / the engine's own ECU on the pins | [The big picture](big-picture.md) |
 | **link** | a named path for frames in open-tick, where transport faults are applied | [open-tick](components/open-tick.md) |
+| **load port** | the contract every load of an open-crank machine meets (`opencrank/runtime/load.h`, v0.7): once a step, before the engines' physics, it reads their speeds and the scenario's signals and puts a torque on each engine it turns. The pump, the propeller and the electrical plant are behind it | [open-crank](components/open-crank.md) |
 | **machine** | open-tick's word for plants, loads and domain logic assembled into what the DUT sees | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **mutant** | a deliberately broken copy of the code; the tests must fail it | [The oracle](concepts/oracle-and-criteria.md) |
 | **observable** | a named value the oracle can see, decoded from the DUT's frames, such as `tsc1_override` | [The oracle](concepts/oracle-and-criteria.md) |
 | **oracle** | the grader: pass or fail from what the DUT sends, against criteria | [The oracle](concepts/oracle-and-criteria.md) |
 | **plant** | physics only: `step(state, params, inputs, dt)`; no clock, no I/O, no decisions | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **plant interface** | what open-crank's bench needs from any engine (`OcEngine`, `opencrank/runtime/engine.h`, v0.6): take orders, decide, give the loads its speed, move, send frames. Two kinds, four-stroke and two-stroke, dispatched by a tag and a union | [open-crank](components/open-crank.md) |
+| **PMS** | power management system: the controller that starts, synchronises, loads and stops a ship's generator sets and sheds load. The device under test on `power`; the reference one is `portable/pms_ctrl` (v0.7) | [11. A ship's power plant](history/11-a-ships-power-plant.md) |
 | **portable/** | open-crank's zone for code that goes to firmware: three standard headers, `float`, no OS | [open-crank](components/open-crank.md) |
 | **profile** | a machine, or a part of one, described in YAML: parameters, wiring, provenance and fidelity requirements, never equations. open-tick's compiler turns it into C at build time (open-tick v0.5) | [open-tick](components/open-tick.md) |
 | **provenance** | where a value comes from, from a closed set (open-crank's: Inherited, Estimate, Derived, Choice, J1939, Measured, and since v0.6 Published, a figure read as printed in a cited public document); a profile value without one fails the build | [open-crank](components/open-crank.md) |
 | **pull rule** | open-tick builds only what an application's current milestone needs | [open-tick](components/open-tick.md) |
-| **single, twin, mixed, vessel** | open-crank's machines: one `d936la6`; two `d936la6`; a `d936la6` and a `d9508a7` (SIL only); one `s50me` on a fixed-pitch propeller (v0.6, Level 1 only). `twin_conflict_a_wins` and `twin_conflict_b_wins` are `twin` with both engines wanting `0x00` | [open-crank](components/open-crank.md) |
+| **single, twin, mixed, vessel, power** | open-crank's machines: one `d936la6`; two `d936la6`; a `d936la6` and a `d9508a7` (SIL only); one `s50me` on a fixed-pitch propeller (v0.6, Level 1 only); four `aux4s` generator sets on the switchboard `msb` (v0.7, Level 1 only). `twin_conflict_a_wins` and `twin_conflict_b_wins` are `twin` with both engines wanting `0x00` | [open-crank](components/open-crank.md) |
 | **scenario** | a CSV of time-ordered signal changes and faults | [The oracle](concepts/oracle-and-criteria.md) |
-| **SR-n** | a numbered safety requirement, traced to its tests: SR-1 to SR-14 for the machine controller, SR-15 to SR-25 (v0.6) for the two-stroke's engine control system and the propulsion controller | [CAN and J1939](concepts/can-and-j1939.md) |
+| **SR-n** | a numbered safety requirement, traced to its tests: SR-1 to SR-14 for the machine controller, SR-15 to SR-25 (v0.6) for the two-stroke's engine control system and the propulsion controller, SR-26 to SR-35 (v0.7) for the power management system | [CAN and J1939](concepts/can-and-j1939.md) |
 | **step** | one fixed advance of simulated time: 10 ms at Level 1, 1 ms at Level 2 | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **trace** | one CSV row per step of a run | [The oracle](concepts/oracle-and-criteria.md) |
 | **underrun** | a step that finds the bridge's setpoint buffer empty; the bridge holds the last setpoint | [The bridge](concepts/the-bridge.md) |
@@ -59,9 +61,10 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **limp-home** | the controller's response to the engine's amber lamp: at most 1200 rpm and 50 % pump | [CAN and J1939](concepts/can-and-j1939.md) |
 | **NAME** | a J1939 node's 64-bit identity (function, manufacturer, instance, serial number…); it says who a node is, whatever its address | [CAN and J1939](concepts/can-and-j1939.md#address-claiming-who-is-who-on-a-shared-bus) |
 | **OC_ME_TELEGRAPH, OC_ME_STATUS, OC_ME_BRIDGE** | open-crank's own messages for the two-stroke (v0.6), not J1939 and not MAN's: the remote control's signed order, with a counter and checksum; the engine's state and alarms; the bridge lever | [10. A marine two-stroke](history/10-a-marine-two-stroke.md) |
+| **OC_EP_BREAKER, OC_EP_STATUS, OC_EP_GEN** | open-crank's own messages for the electrical plant (v0.7), not J1939: the PMS's breaker, shed and start/stop orders, with a counter and checksum; the switchboard's state; each generator's power, slip and phase angle | [11. A ship's power plant](history/11-a-ships-power-plant.md) |
 | **OC_OPERATOR, OC_PUMP_CMD** | open-crank's own (not J1939) messages for the operator's controls and the pump command | [CAN and J1939](concepts/can-and-j1939.md) |
 | **PGN** | parameter group number: which J1939 message a frame is | [CAN and J1939](concepts/can-and-j1939.md) |
-| **SA** | source address: who sent a J1939 frame. Engine `0x00` (engine B `0x01` on the two-engine machines), controller `0x27`, bench `0xFC` | [CAN and J1939](concepts/can-and-j1939.md) |
+| **SA** | source address: who sent a J1939 frame. Engine `0x00` (engine B `0x01` on the two-engine machines; sets 1 to 4 `0x00`–`0x03` on `power`), controller or PMS `0x27`, switchboard `0x50` on `power`, bench `0xFC` | [CAN and J1939](concepts/can-and-j1939.md) |
 | **slcan, SocketCAN, vcan** | a serial protocol for USB-CAN adapters; Linux's CAN-as-a-socket; a virtual CAN bus | [CAN and J1939](concepts/can-and-j1939.md) |
 | **SPN** | suspect parameter number: one quantity inside a J1939 message | [CAN and J1939](concepts/can-and-j1939.md) |
 | **TSC1** | Torque/Speed Control 1: the controller's speed request to the engine, with a counter and checksum | [CAN and J1939](concepts/can-and-j1939.md) |
@@ -71,11 +74,13 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | Term | Meaning | Explained in |
 |---|---|---|
 | **60−2 wheel** | a crank wheel with 60 tooth positions and 2 missing; the gap marks the angle | [Engine basics](concepts/engine-basics.md) |
+| **aux4s** | open-crank's generator-set engine (v0.7): the `d936la6` scaled to a 1,155 kVA generator of the SHUREI II, droop 4 %, holding 1800 rpm without TSC1; its figures are Estimates and Choices | [open-crank](components/open-crank.md) |
 | **BL616** | the Tang Nano 20K's USB chip; its 6 ms forwarding cycle shapes the bridge's design | [The bridge](concepts/the-bridge.md) |
 | **cam** | one pulse per 720° cycle: tells which crank revolution is which | [Engine basics](concepts/engine-basics.md) |
 | **d936la6** | open-crank's reference engine: a Liebherr D936L A6-class inline six, 10.5 L, ~240 kW | [open-crank](components/open-crank.md) |
 | **d9508a7** | open-crank's second engine (v0.5): a D9508 A7-class V8, 16.2 L, from Liebherr's published figures and estimates; no Level 2 section, so SIL only | [open-crank](components/open-crank.md) |
 | **DDS** | direct digital synthesis: the bridge's phase accumulator that turns a speed into crank and cam edges | [The bridge](concepts/the-bridge.md) |
+| **droop** | a governor's speed falling a little as its fuel rises; sets on one bus settle where their loads balance, so droop shares the load between them (v0.7) | [11. A ship's power plant](history/11-a-ships-power-plant.md) |
 | **gateware** | the logic loaded into an FPGA (here, Verilog for the Tang Nano 20K) | [open-tick](components/open-tick.md) |
 | **governor** | the ECU's speed controller: PI, from speed error to fuel | [Engine basics](concepts/engine-basics.md) |
 | **HSI** | the STM32's internal RC oscillator; −2658 ppm on the reference board | [Engine basics](concepts/engine-basics.md) |
@@ -83,9 +88,11 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **MISRA C** | coding rules for critical C; open-crank's `portable/` is checked against what cppcheck covers ("MISRA-oriented") | [open-crank](components/open-crank.md) |
 | **ME engine** | MAN B&W's electronically controlled two-stroke: no camshaft, injection and exhaust valves timed electronically per cylinder | [10. A marine two-stroke](history/10-a-marine-two-stroke.md) |
 | **misfire** | a cylinder's injection window that closes without a valid injection | [Engine basics](concepts/engine-basics.md) |
+| **msb** | open-crank's main switchboard (v0.7): one bus, up to four generators, breakers with a synchronism check, reverse-power and overload trips, essential and non-essential load; on the bus at `0x50` | [11. A ship's power plant](history/11-a-ships-power-plant.md) |
 | **NUCLEO-G431KB** | ST's small board with the STM32G431KB: the reference DUT at both levels | [The bench](components/the-bench.md) |
 | **s50me** | open-crank's third engine (v0.6): modelled on the main engine of the RO-RO ship SHUREI II, a Mitsui-MAN B&W 9S50ME-C, 9 cylinders, 13,470 kW at 127 rpm; it reverses and starts on air; Level 1 only | [open-crank](components/open-crank.md) |
 | **SOI** | start of injection; the reference ECU uses 10° before TDC | [Engine basics](concepts/engine-basics.md) |
+| **synchronism check** | the switchboard's refusal to close a breaker onto a live bus unless the set's slip and phase angle are inside a window (v0.7) | [11. A ship's power plant](history/11-a-ships-power-plant.md) |
 | **Tang Nano 20K** | Sipeed's FPGA board (Gowin GW2AR-18): open-tick's first pin-level bridge | [The bridge](concepts/the-bridge.md) |
 | **TDC** | top dead centre: where a piston is highest; injection happens near the compression TDC | [Engine basics](concepts/engine-basics.md) |
 
