@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 101 findings recorded from 2026-11-22 to 2026-12-05, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 104 findings recorded from 2026-11-22 to 2026-12-06, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -126,14 +126,17 @@ This is the public catalogue of the 101 findings recorded from 2026-11-22 to 202
 | F-99 | 12-05 | open-crank v0.8, design | The two engine ECUs report torque differently: the reference ECU sends its governor's fuel % in SPN 512 and 513, the simulated ECU indicated torque over the reference torque, as J1939 defines it | v0.8's law uses speed, not reported torque; written as a limit in v0.8, changing it decided in v1.0 | known limit |
 | F-100 | 12-05 | open-crank v0.8, design | Own: a question to the maintainer gave the next safety requirement's number from memory, "to be checked"; it was already taken | a number in a question is computed before the question is asked | fixed; rule |
 | F-101 | 12-05 | open-crank #82 | In the Level 2 loop the reference ECU's governor and the bridge's 30-step delay from the ECU to the plant oscillate at low speed under a heavy pump load, with no controller law: at 750 rpm above about 410 Nm (478–1147 rpm at 633 Nm); stable at 1000 rpm with the full 743 Nm, and in the Level 1 SIL | the controller's work speed, 1000 rpm while the lever asks for flow (the maintainer's choice); the reference ECU unchanged in v0.8 | known limit |
+| F-102 | 12-06 | open-crank #86 | At a release of 60 t from 1900 rpm on `crane`, engine A overshoots to 2140–2190 rpm at Level 1, 2277–2280 rpm in the Level 2 loop and 2241–2247 rpm on the board: within 20–53 rpm of the controller's overspeed fault (2300). The pump's 955 Nm goes at once while the governor needs about 1.9 s | written down as a limit in v0.9.0; easing the pump down at a release, or lowering the request first, changes the controller's law and waits for the maintainer | known limit |
+| F-103 | 12-06 | open-crank #86 | Own: the crane's branch, inserted into `tools/accept_vcan.sh`, took the power plant's 200 s time limit; CI's `vcan` shard failed on a power scenario interrupted at 120 s. The local check had run only the crane's scenarios | fixed in the same PR; after editing a runner, run it on every machine it serves | fixed (open-crank v0.9.0) |
+| F-104 | 12-06 | open-crank #86, the bench | The Tang Nano 20K on a root USB port produced no USB event in the kernel log at all; another cable fixed it | with no USB event, the cable is the first suspect | fixed (cable) |
 
 ## By the numbers
 
-Of the 100:
+Of the 104:
 
-- **39 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **40 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
 
-**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-05); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
+**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-06); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).

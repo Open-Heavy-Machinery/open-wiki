@@ -2,16 +2,16 @@
 
 How the [Open Heavy Machinery](https://open-heavy-machinery.github.io) projects fit together, how they came to be, and why they are the way they are.
 
-The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.8.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
+The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
 
 - the system as a whole;
 - the ideas you need to read it;
 - the story of how it was built: what was tried, what broke and what each failure changed;
 - how a maintainer and an AI agent built it together.
 
-**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v0.8.0` and open-tick's `v0.5.0`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
+**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v0.9.0`, open-tick's `v0.5.0` and open-rig's `v0.5`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
 
-**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming, to open-crank v0.6.0 (2026-12-04): a marine two-stroke and the plant interface, to open-crank v0.7.0 (2026-12-05): a ship's electrical plant, a power management system and the load port, and to open-crank v0.8.0 (2026-12-05): a machine controller governing an engine ECU, both devices under test in one loop, and the reference controller's anti-stall.** Anything marked *(planned)* does not exist yet.
+**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming, to open-crank v0.6.0 (2026-12-04): a marine two-stroke and the plant interface, to open-crank v0.7.0 (2026-12-05): a ship's electrical plant, a power management system and the load port, to open-crank v0.8.0 (2026-12-05): a machine controller governing an engine ECU, both devices under test in one loop, and the reference controller's anti-stall, and to open-crank v0.9.0 and open-rig v0.5 (2026-12-06): a two-engine crane whose four movements share one pump, a load moment limiter, and the machine drawn as a chain of joints.** Anything marked *(planned)* does not exist yet.
 
 ## Three ways to read it
 

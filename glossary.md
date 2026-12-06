@@ -12,6 +12,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **behaviour-change** | the label a pull request carries when it changes a scenario's trace on purpose | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **bridge** | what carries signals between the simulation and the DUT: in memory, SocketCAN, or the Tang Nano 20K | [The bridge](concepts/the-bridge.md) |
 | **budget file** | written by every hard run: each timing quantity, declared against measured | [The bridge](concepts/the-bridge.md) |
+| **crane mode** | the reference machine controller's mode for the machine `crane` (v0.9, `open-crank-mc --crane`): four levers, flow sharing, speed with flow and the load moment limiter | [13. The crane's kinematics](history/13-the-cranes-kinematics.md) |
 | **criteria file** | `<scenario>.accept.csv`: windows and conditions the DUT must meet | [The oracle](concepts/oracle-and-criteria.md) |
 | **degraded / aborted** | a hard run with at least one underrun / with a lost link | [The bridge](concepts/the-bridge.md) |
 | **driver** | what decides how fast simulated time passes: free-run, paced, virtual, hard | [Time, SIL and HIL](concepts/time-sil-hil.md) |
@@ -20,10 +21,12 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **external controller** | the Level 2 loop's mode where the machine controller is not inside the loop but another process or board on the bus (v0.8): `open-crank-mc` on `vcan` or `can0` | [12. Level 1 governs Level 2](history/12-level-1-governs-level-2.md) |
 | **F-n** | a numbered finding: a failure, known limit or mistake, with its evidence and the decision it caused | [Findings](findings/) |
 | **fidelity contract** | the machine's needs against the bridge's guarantees, checked before a run; a run that cannot be faithful is refused (exit 5) | [The bridge](concepts/the-bridge.md) |
+| **flow sharing** | when the levers ask for more flow than the pump gives, every spool is its lever times the same factor, so every movement slows alike (v0.9, SR-41) | [13. The crane's kinematics](history/13-the-cranes-kinematics.md) |
 | **frame log** | every CAN frame of a run, with logical time `t_s` and bus time `t_bus_s` | [The oracle](concepts/oracle-and-criteria.md) |
 | **H** | the look-ahead: how many steps the host computes the plant ahead of the bridge; 16 by default | [The bridge](concepts/the-bridge.md) |
 | **hard run** | a run paced by the bridge's oscillator, with real silicon on the pins | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **INVALID** | a run with late steps: no verdict, exit 3 | [Time, SIL and HIL](concepts/time-sil-hil.md) |
+| **kinematic view** | open-rig's side and top view of the machine at the play head, drawn as a chain of joints from trace columns (open-rig v0.5) | [open-rig](components/open-rig.md) |
 | **Level 1 / Level 2** | the DUT is the machine's controller on CAN / the engine's own ECU on the pins | [The big picture](big-picture.md) |
 | **link** | a named path for frames in open-tick, where transport faults are applied | [open-tick](components/open-tick.md) |
 | **load port** | the contract every load of an open-crank machine meets (`opencrank/runtime/load.h`, v0.7): once a step, before the engines' physics, it reads their speeds and the scenario's signals and puts a torque on each engine it turns. The pump, the propeller and the electrical plant are behind it | [open-crank](components/open-crank.md) |
@@ -38,9 +41,10 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **profile** | a machine, or a part of one, described in YAML: parameters, wiring, provenance and fidelity requirements, never equations. open-tick's compiler turns it into C at build time (open-tick v0.5) | [open-tick](components/open-tick.md) |
 | **provenance** | where a value comes from, from a closed set (open-crank's: Inherited, Estimate, Derived, Choice, J1939, Measured, and since v0.6 Published, a figure read as printed in a cited public document); a profile value without one fails the build | [open-crank](components/open-crank.md) |
 | **pull rule** | open-tick builds only what an application's current milestone needs | [open-tick](components/open-tick.md) |
-| **single, twin, mixed, vessel, power** | open-crank's machines: one `d936la6`; two `d936la6`; a `d936la6` and a `d9508a7` (SIL only); one `s50me` on a fixed-pitch propeller (v0.6, Level 1 only); four `aux4s` generator sets on the switchboard `msb` (v0.7, Level 1 only). `twin_conflict_a_wins` and `twin_conflict_b_wins` are `twin` with both engines wanting `0x00` | [open-crank](components/open-crank.md) |
+| **single, twin, mixed, vessel, power, crane** | open-crank's machines: one `d936la6`; two `d936la6`; a `d936la6` and a `d9508a7` (SIL only); one `s50me` on a fixed-pitch propeller (v0.6, Level 1 only); four `aux4s` generator sets on the switchboard `msb` (v0.7, Level 1 only); a `d936la6` turning the crane `boom60`'s pump and a `d9508a7` beside it (v0.9). `twin_conflict_a_wins` and `twin_conflict_b_wins` are `twin` with both engines wanting `0x00` | [open-crank](components/open-crank.md) |
 | **scenario** | a CSV of time-ordered signal changes and faults | [The oracle](concepts/oracle-and-criteria.md) |
 | **SR-n** | a numbered safety requirement, traced to its tests: SR-1 to SR-14 for the machine controller, SR-15 to SR-25 (v0.6) for the two-stroke's engine control system and the propulsion controller, SR-26 to SR-35 (v0.7) for the power management system | [CAN and J1939](concepts/can-and-j1939.md) |
+| **speed with flow** | the reference controller's speed request rising with the flow the levers ask for, up to 1900 rpm (v0.9) | [13. The crane's kinematics](history/13-the-cranes-kinematics.md) |
 | **step** | one fixed advance of simulated time: 10 ms at Level 1, 1 ms at Level 2 | [Time, SIL and HIL](concepts/time-sil-hil.md) |
 | **trace** | one CSV row per step of a run | [The oracle](concepts/oracle-and-criteria.md) |
 | **underrun** | a step that finds the bridge's setpoint buffer empty; the bridge holds the last setpoint | [The bridge](concepts/the-bridge.md) |
@@ -78,6 +82,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 |---|---|---|
 | **60−2 wheel** | a crank wheel with 60 tooth positions and 2 missing; the gap marks the angle | [Engine basics](concepts/engine-basics.md) |
 | **aux4s** | open-crank's generator-set engine (v0.7): the `d936la6` scaled to a 1,155 kVA generator of the SHUREI II, droop 4 %, holding 1800 rpm without TSC1; its figures are Estimates and Choices | [open-crank](components/open-crank.md) |
+| **boom60** | open-crank's crane (v0.9): slew, luffing from 1.2° to 82°, a telescopic boom from 12.7 m to 60 m and the rope on its reeving, with the LTM 1130-5.1's published speeds and a load chart of open-crank's own | [13. The crane's kinematics](history/13-the-cranes-kinematics.md) |
 | **BL616** | the Tang Nano 20K's USB chip; its 6 ms forwarding cycle shapes the bridge's design | [The bridge](concepts/the-bridge.md) |
 | **cam** | one pulse per 720° cycle: tells which crank revolution is which | [Engine basics](concepts/engine-basics.md) |
 | **d936la6** | open-crank's reference engine: a Liebherr D936L A6-class inline six, 10.5 L, ~240 kW | [open-crank](components/open-crank.md) |
@@ -88,11 +93,14 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 | **governor** | the ECU's speed controller: PI, from speed error to fuel | [Engine basics](concepts/engine-basics.md) |
 | **HSI** | the STM32's internal RC oscillator; −2658 ppm on the reference board | [Engine basics](concepts/engine-basics.md) |
 | **IWDG** | the STM32's independent watchdog; 100 ms on the reference board | [The bench](components/the-bench.md) |
+| **LMB** | load moment limiter (*Lastmomentbegrenzung*): the crane's overload protection. It warns from 90 % of the chart and, at 100 %, cuts the movements that increase the load moment (v0.9, SR-38, SR-39) | [13. The crane's kinematics](history/13-the-cranes-kinematics.md) |
+| **luffing, slewing, telescoping** | raising or lowering the boom; turning the superstructure; extending or retracting the boom | [13. The crane's kinematics](history/13-the-cranes-kinematics.md) |
 | **MISRA C** | coding rules for critical C; open-crank's `portable/` is checked against what cppcheck covers ("MISRA-oriented") | [open-crank](components/open-crank.md) |
 | **ME engine** | MAN B&W's electronically controlled two-stroke: no camshaft, injection and exhaust valves timed electronically per cylinder | [10. A marine two-stroke](history/10-a-marine-two-stroke.md) |
 | **misfire** | a cylinder's injection window that closes without a valid injection | [Engine basics](concepts/engine-basics.md) |
 | **msb** | open-crank's main switchboard (v0.7): one bus, up to four generators, breakers with a synchronism check, reverse-power and overload trips, essential and non-essential load; on the bus at `0x50` | [11. A ship's power plant](history/11-a-ships-power-plant.md) |
 | **NUCLEO-G431KB** | ST's small board with the STM32G431KB: the reference DUT at both levels | [The bench](components/the-bench.md) |
+| **reeving** | how many falls of rope carry the hook: more falls, more load and less hook speed for the same winch | [13. The crane's kinematics](history/13-the-cranes-kinematics.md) |
 | **s50me** | open-crank's third engine (v0.6): modelled on the main engine of the RO-RO ship SHUREI II, a Mitsui-MAN B&W 9S50ME-C, 9 cylinders, 13,470 kW at 127 rpm; it reverses and starts on air; Level 1 only | [open-crank](components/open-crank.md) |
 | **SOI** | start of injection; the reference ECU uses 10° before TDC | [Engine basics](concepts/engine-basics.md) |
 | **synchronism check** | the switchboard's refusal to close a breaker onto a live bus unless the set's slip and phase angle are inside a window (v0.7) | [11. A ship's power plant](history/11-a-ships-power-plant.md) |
