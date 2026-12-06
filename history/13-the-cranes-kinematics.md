@@ -1,6 +1,6 @@
 # 13. The crane's kinematics (2026-12-06)
 
-**Covers:** open-crank v0.9 (a two-engine mobile crane, four movements on one pump, flow sharing and a load moment limiter, the reference engine ECU's address claim, Level 2 with a second engine) and its `v0.9.0` release, and open-rig v0.5, the kinematic view. open-tick did not change: open-crank v0.9.0 is built on open-tick v0.5.0. **Before:** [12. Level 1 governs Level 2](12-level-1-governs-level-2.md). **Next:** [14. What comes next](14-whats-next.md).
+**Covers:** open-crank v0.9 (a two-engine mobile crane, four movements on one pump, flow sharing and a load moment limiter, the reference engine ECU's address claim, Level 2 with a second engine) and its `v0.9.0` release, and open-rig v0.5, the kinematic view. open-tick did not change: open-crank v0.9.0 is built on open-tick v0.5.0. **Before:** [12. Level 1 governs Level 2](12-level-1-governs-level-2.md). **Next:** [14. The embedded control API](14-the-embedded-control-api.md).
 
 ## The problem
 
