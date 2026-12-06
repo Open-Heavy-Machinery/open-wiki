@@ -1,14 +1,14 @@
 # 14. What comes next *(planned)*
 
-**Before:** [13. The crane's kinematics](13-the-cranes-kinematics.md). Everything on this page is *(planned)*. It comes only from the repositories' public ROADMAPs, open-crank's at `v0.9.0` and open-tick's at `v0.5.0`, which say what a milestone must prove, not when. None of it is built.
+**Before:** [13. The crane's kinematics](13-the-cranes-kinematics.md). Everything on this page is *(planned)*. It comes only from the repositories' public ROADMAPs, open-crank's at `v0.9.0` with v1.0 as specified after it in [#88](https://github.com/Open-Heavy-Machinery/open-crank/pull/88), and open-tick's at `v0.5.0`. They say what a milestone must prove, not when. None of it is built.
 
 ## Where the milestones lead
 
-open-crank's ROADMAP defines **v1.0**: your firmware at Level 1 and at Level 2 in the loop at once, one governing the other over J1939 on CAN. It runs through an embedded control API that open-crank exposes and documents, with open-tick as the runtime. The kinematic views come with it, and the marine plant and its PMS are the proof that the architecture carries to other machines. The milestones before it each add one piece of that.
+open-crank's ROADMAP defines **v1.0**: your firmware at Level 1 and at Level 2 in the loop at once, one governing the other over J1939 on CAN. It runs through an embedded control API that open-crank exposes, documents and keeps stable from 1.0.0, with open-tick as the runtime. The kinematic views come with it, and the marine plant and its PMS are the proof that the architecture carries to other machines. The milestones before it each add one piece of that.
 
 | Milestone | What it adds | What it proves |
 |---|---|---|
-| **open-crank v1.0:** the embedded control API | everything above together, through an API that open-crank documents. The machine controller runs as firmware on a second board on the bus; v0.8 and v0.9 ran it on the host. On the reference bench, a NUCLEO-H755ZIT6 comes first as that board, governing the NUCLEO-G431KB's engine ECU through the Tang Nano 20K; a second G431KB at Level 1 may follow within the milestone or in a v1.x.y. The H755 has the priority, not the exclusivity ([#84](https://github.com/Open-Heavy-Machinery/open-crank/pull/84)). What that API is (today: the `portable/` libraries and `docs/porting.md`) is v1.0's own design | that your firmware runs at both levels at once through a documented interface, not through the project's internals |
+| **open-crank v1.0:** the embedded control API | everything above together, through an API that open-crank documents and keeps stable. The machine controller runs as firmware on a second board on the bus; v0.8 and v0.9 ran it on the host. On the reference bench that board is a **second NUCLEO-G431KB**, governing the first one's engine ECU through the Tang Nano 20K: the maintainer chose it when the bench was wired, over the NUCLEO-H755ZIT6 that [#84](https://github.com/Open-Heavy-Machinery/open-crank/pull/84) had put first, because it reuses the board platform and tools. The H755 becomes a later v1.x. The API is the codec headers and the call pattern of the reference units (`init`, `handle_frame`, `step`, their frames and default parameters), with a version header, `docs/api.md`, an example built for the Cortex-M4F against the installed headers alone, and a CI check against a snapshot of 1.0.0. Before the contract freezes the bus's meaning, the reference ECU reports torque as J1939 defines it (F-99), and on the crane the pump eases down at a release (F-102) ([#88](https://github.com/Open-Heavy-Machinery/open-crank/pull/88)) | that your firmware runs at both levels at once through a documented interface, not through the project's internals |
 | **Track R:** Renode | the board's firmware run in an emulator, in lockstep with the simulation, in CI. open-tick owns the virtual-time driver; open-crank the G4 platform description | firmware in the loop **without a board**. The risk is named: Renode has no STM32G4 platform, and its FDCAN model is only assumed to match |
 | **open-robots** | DC motors, encoders, an IMU, on a Raspberry Pi Pico bridge; no J1939 | that open-tick is not a diesel in disguise. Nothing is versioned until it starts |
 
@@ -29,7 +29,7 @@ All of it under one rule: every signal has exactly one owner, simulated or real.
 - the load port was written with the first load on several engines (v0.7), before anything external has to meet it;
 - both levels went into one loop (v0.8) with the controller on the host first, so the governing logic was proven before a second board adds its own timing and port;
 - the crane's motion (v0.9) came before v1.0, so the kinematic views v1.0 promises exist, and the controller met several movements on one pump before it goes to a board;
-- what v1.0's API is stays v1.0's own design.
+- v1.0's API was designed only after both levels and three machines had run through the `portable/` libraries, so the contract names what they actually share. Two known differences go in before it freezes, because changing a meaning after 1.0.0 would be a major version.
 
 ## The open threads
 
@@ -71,14 +71,14 @@ From v0.7.0:
 
 From v0.8.0:
 
-- **A limit cycle at low speed in the Level 2 loop** (F-101): the reference ECU's governor and the bridge's 30-step delay oscillate at 750 rpm under the pump's full load. The controller's work speed keeps the lever steps away from it; a governor that knows the delay, or a shorter capture path, is not built.
+- **A limit cycle at low speed in the Level 2 loop** (F-101): the reference ECU's governor and the bridge's 30-step delay oscillate at 750 rpm under the pump's full load. The controller's work speed keeps the lever steps away from it. It stays a limit in v1.0, written in its `docs/api.md`; a governor that knows the delay is left for a v1.x.
 - **The power cap never binds on `single`;** only a unit test makes it act.
-- **The ECUs' torque reporting differs** (F-99); which one the API takes is v1.0's decision.
+- **The ECUs' torque reporting differs** (F-99). v1.0 takes the simulated ECU's meaning, J1939's: the reference ECU gets a reference torque and a full-load curve *(planned)*.
 - **The controller's timing on the host:** its TSC1 reached the board's bus every 10.00 ms at p50, 12.75 ms at most, on a desktop kernel (12.96 ms at most in v0.9).
 
 From v0.9.0:
 
-- **The overshoot at a release** (F-102): with 60 t released at 1900 rpm, engine A comes within 20–53 rpm of the controller's overspeed fault. A change to the controller's law waits for the maintainer.
+- **The overshoot at a release** (F-102): with 60 t released at 1900 rpm, engine A comes within 20–53 rpm of the controller's overspeed fault. The maintainer approved easing the pump down at a release, on `crane` only; it is v1.0's first task, with a target of 2200 rpm at most in memory, in the Level 2 loop and on the board *(planned)*.
 - **The power cap does not bind on `crane` either:** the engine's steady full-load torque is above the crane pump's at relief.
 - **SR-38, SR-39 and SR-41 are graded at Level 1 only:** Level 2's table of observables has three free slots of open-tick's 16.
 - **The crane is coarse on purpose:** one largest moment and one largest load per boom length, and no hook sway, boom deflection, outriggers or tipping model. Those are the 3D engine's, after v1.0.
@@ -93,7 +93,7 @@ v0.8 and v0.9 ran both devices under test in one loop, with the controller as a 
 
 <details markdown="1"><summary>2. v0.9 is done. What did it leave for v1.0?</summary>
 
-The controller as firmware on a second board, and the API it would run through. v0.9 built the crane's motion and the kinematic view that v1.0's goal names, and it ran the crane's controller on the host, as v0.8 did. Also left: the engine ECUs' different torque reporting (F-99), and the limit cycle at low speed in the Level 2 loop (F-101).
+The controller as firmware on a second board, and the API it would run through. v0.9 built the crane's motion and the kinematic view that v1.0's goal names, and it ran the crane's controller on the host, as v0.8 did. Also left: the engine ECUs' different torque reporting (F-99), which v1.0 fixes before the API freezes, the overshoot at a release (F-102), which v1.0 eases on the crane, and the limit cycle at low speed in the Level 2 loop (F-101), which stays a limit.
 </details>
 
 <details markdown="1"><summary>3. Why was the load port written in v0.7 if nothing external uses it until after v1.0?</summary>
@@ -111,4 +111,4 @@ It would remove the BL616's 6 ms forwarding cycle, so most of the dead time, mak
 None is named. open-tick's ROADMAP lists what each open-crank milestone pulls, and after v0.5 (profiles) only Track R pulls something (the Renode virtual-time driver). open-crank v0.6 to v0.9 needed nothing new from open-tick: v0.9's crane table filled the oracle's 16 observables without passing them. By the pull rule open-tick builds nothing for v1.0 until v1.0 needs it.
 </details>
 
-**Sources:** open-crank [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/ROADMAP.md) (v0.9 status, v1.0, Track R, Beyond 1.0, Backlog), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/CHANGELOG.md) (v0.7.0, v0.8.0, v0.9.0), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/docs/safety.md) (known limits), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/ARCHITECTURE.md) §4.6, §7 (D20), §9–§10; open-tick [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/ROADMAP.md) (Track R, "Relation to open-crank's roadmap", "When a sibling starts"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/CHANGELOG.md) (known limits), [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/docs/bridge-protocol.md) ("Still open"); open-crank [#82](https://github.com/Open-Heavy-Machinery/open-crank/pull/82) (v0.8 built; F-101), [#84](https://github.com/Open-Heavy-Machinery/open-crank/pull/84) (v1.0's Level 1 board, after `v0.8.0`); the project's decision log (the v0.7 design: v1.0 and the order to it), 2026-12-05.
+**Sources:** open-crank [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/ROADMAP.md) (v0.9 status, v1.0, Track R, Beyond 1.0, Backlog), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/CHANGELOG.md) (v0.7.0, v0.8.0, v0.9.0), [docs/safety.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/docs/safety.md) (known limits), [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/ARCHITECTURE.md) §4.6, §7 (D20), §9–§10; open-tick [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/ROADMAP.md) (Track R, "Relation to open-crank's roadmap", "When a sibling starts"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/CHANGELOG.md) (known limits), [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/docs/bridge-protocol.md) ("Still open"); open-crank [#82](https://github.com/Open-Heavy-Machinery/open-crank/pull/82) (v0.8 built; F-101), [#84](https://github.com/Open-Heavy-Machinery/open-crank/pull/84) (v1.0's Level 1 board, after `v0.8.0`), [#88](https://github.com/Open-Heavy-Machinery/open-crank/pull/88) (v1.0 specified: the second G431KB, the API, F-99 and F-102); the project's decision log (the v0.7 design: v1.0 and the order to it), 2026-12-05.
