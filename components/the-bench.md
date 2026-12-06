@@ -59,7 +59,7 @@ The same NUCLEO, now as the engine ECU, wired to a **Sipeed Tang Nano 20K** runn
 |---|---|---|
 | crank (60−2) and cam | Tang → NUCLEO | PA0, PA1: TIM2 input capture |
 | six injectors | NUCLEO → Tang | PA8, PA9, PA10 (TIM1), PB4, PB5 (TIM3), PB6 (TIM4): one-pulse outputs |
-| four analog sensors | Tang → NUCLEO, through a Sallen-Key filter | ADC pins; two wired, none measured *(planned)* |
+| four analog sensors | Tang → NUCLEO, through a Sallen-Key filter | ADC pins; two wired, none measured; disconnected for v1.0's runs, the filter to be built on a soldered board *(planned)* |
 | ground | | a short, direct wire |
 
 Each signal wire has a 220–330 Ω resistor in series. The full pin map, with why each pin was chosen, is [WIRING-L2.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/WIRING-L2.md), drawn as WireViz diagrams that CI checks against the tables and against open-tick's pin file.
@@ -77,9 +77,19 @@ So a crossed wire is named by its width, and an open one by its silence. It take
 |---|---|---|
 | `wirecheck.py` | every wire, one by one | about 15 s |
 | `ecucheck.py` | the ECU at fixed speeds (200–2400 rpm) with no plant: every injection on its cylinder, its start within 0.5° of TDC − 10°, p99 ≤ 0.1°; EEC1 every 10 ms | about 4 min |
-| `hilrun.py` | the closed loop: plant on the PC at 1 ms, ECU on the board, every Level 2 scenario judged on its criteria. It retries a run that ended not-ok once. `--mc` runs the reference machine controller as its own process on the bus (v0.8); `--machine crane` adds a second, simulated engine and the crane, and flashes the claiming ECU (v0.9) | about 4 min |
+| `hilrun.py` | the closed loop: plant on the PC at 1 ms, ECU on the board, every Level 2 scenario judged on its criteria. It retries a run that ended not-ok once. `--mc` runs the reference machine controller as its own process on the bus (v0.8); `--machine crane` adds a second, simulated engine and the crane, and flashes the claiming ECU (v0.9); `--mc-board` runs the controller on a second board (v1.0, below) | about 4 min |
 
 On 2026-11-28 the closed loop passed **29 of 29 criteria**, with the start of injection within 0.0264° (p99) and 0.0301° (max) of its angle ([measurements](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/measurements/2026-11-28-hil/README.md)). One scenario, `crank_tooth_lost`, runs only in memory, because the bridge cannot remove a tooth.
+
+## Two boards on one bench (v1.0)
+
+From v1.0 a **second NUCLEO-G431KB** joins the bus with its own MCP2562FD: the **Level 1 board**, running the reference machine controller (`oc-stm32g4-demo` on `single`, `oc-stm32g4-demo-crane` on `crane`). The first board stays the **Level 2 board**, the engine ECU on the Tang's pins. `hilrun.py --mc-board` programs both and runs the plant on the PC with no controller on the host: each set of criteria grades its own board.
+
+**Two boards of the same part look the same to the tools** (F-105): the flashing tool programmed whichever ST-LINK OpenOCD found first. Every script in `tools/board/` now takes the board's ST-LINK serial (`--serial`, `OC_STLINK_SERIAL`; `hilrun.py --l1-serial` and `--l2-serial`) and refuses to run with two boards connected and none named. A CTest checks that choice against a fake sysfs, so CI covers it without a board.
+
+**The controller's firmware queues its frames.** In crane mode one step returns up to five frames and the G431's FDCAN has three transmit buffers, so every controller build has a 16-frame software queue in front of them. Once a second the board writes a line on the ST-LINK's virtual COM port: frames sent, the queue's high-water mark, drops and `mc_step`'s worst cycles.
+
+On 2026-12-06, 17 Level 2 scenarios on `single` and `crane` passed every criterion with both boards in the loop; the queue's high-water mark was 3 on `single` and 4 on `crane`, with none dropped. `vessel` and `power` passed on the Level 1 board, and so did the watchdog check ([measurements](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/docs/measurements/2026-12-06-v10-two-boards/README.md)). On the way the Tang's USB link failed over and over, until the harness and the Tang were reseated in the breadboard: see [14. The embedded control API](../history/14-the-embedded-control-api.md).
 
 ## What CI can and cannot do
 
@@ -97,7 +107,9 @@ On 2026-11-28 the closed loop passed **29 of 29 criteria**, with the start of in
 - record the USB topology of every link measurement (F-23);
 - keep the PC quiet during timing runs (F-30, F-47);
 - start every measured run from a freshly loaded bitstream (F-17);
-- judge only the serial output inside the run's own time window, because the ST-LINK's port replays old lines (F-54).
+- judge only the serial output inside the run's own time window, because the ST-LINK's port replays old lines (F-54);
+- with two boards of the same part, name each by its ST-LINK serial (F-105);
+- after reseating the harness, run `wirecheck.py` before anything else: on 2026-12-06 it found the crank and cam swapped and the injectors shifted, made during the reconnection itself.
 
 ## Check yourself
 
@@ -121,9 +133,14 @@ A pull request from a fork would run arbitrary code on the maintainer's machine.
 The two-engine machines expect a controller that claims its address and finds its engine by NAME (J1939-81), and the machine `single` expects one that does not claim. So `twin` needs `oc-stm32g4-demo-claim`, and `single` keeps `oc-stm32g4-demo`. The vessel needs a different controller altogether, the propulsion controller.
 </details>
 
-<details markdown="1"><summary>5. Why is the injector output on PA8 and not any free pin?</summary>
+<details markdown="1"><summary>5. Two NUCLEO-G431KBs are plugged in and no serial is named. What does `flash.sh` do, and why?</summary>
+
+It refuses to run. Both boards are the same part, so only their ST-LINK serials tell them apart, and before v1.0 the tool programmed whichever one OpenOCD found first: the engine ECU could end up with the controller's firmware. Naming the board, with `--serial` or `OC_STLINK_SERIAL`, is now required whenever the choice is ambiguous (F-105).
+</details>
+
+<details markdown="1"><summary>6. Why is the injector output on PA8 and not any free pin?</summary>
 
 It must be a timer channel that can run a one-pulse output started in hardware by the crank edge: PA8 is TIM1_CH1. The choice of each pin is in WIRING-L2.md.
 </details>
 
-**Sources:** open-crank [platforms/stm32g4/README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/README.md) (and its [v0.6.0 version](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/platforms/stm32g4/README.md), for `flash.sh demo-claim` and `propulsion`, and its [v0.7.0 version](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/platforms/stm32g4/README.md), for `flash.sh pms`, `--machine power` and the transmit queue), [tools/board/bench.sh](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/tools/board/bench.sh) and [bench_report.py](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/tools/board/bench_report.py) at v0.6.0 ([bench.sh](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/tools/board/bench.sh) and [busload.py](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/tools/board/busload.py) at v0.7.0), the measurements of 2026-12-03 to 2026-12-05 linked above, [WIRING-L2.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/WIRING-L2.md), [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md) (Level 2); open-crank #28–#30 (board automation), #36 (watchdog), #44 (`mc_step` read), #45–#46 (harness), #54–#55 (ECU, closed loop), #60 and #62 (the claiming controller on the board), #66 and #69 (the propulsion controller, `vessel` on the board), #77 (the PMS on the board).
+**Sources:** open-crank [platforms/stm32g4/README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/README.md) (and its [v0.6.0 version](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/platforms/stm32g4/README.md), for `flash.sh demo-claim` and `propulsion`, and its [v0.7.0 version](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/platforms/stm32g4/README.md), for `flash.sh pms`, `--machine power` and the transmit queue), [tools/board/bench.sh](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/tools/board/bench.sh) and [bench_report.py](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.6.0/tools/board/bench_report.py) at v0.6.0 ([bench.sh](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/tools/board/bench.sh) and [busload.py](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.7.0/tools/board/busload.py) at v0.7.0), the measurements of 2026-12-03 to 2026-12-05 linked above, [WIRING-L2.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/platforms/stm32g4/WIRING-L2.md), [README.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/README.md) (Level 2); open-crank #28–#30 (board automation), #36 (watchdog), #44 (`mc_step` read), #45–#46 (harness), #54–#55 (ECU, closed loop), #60 and #62 (the claiming controller on the board), #66 and #69 (the propulsion controller, `vessel` on the board), #77 (the PMS on the board); #89 (two boards), with [platforms/stm32g4/README.md at v1.0.0](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/platforms/stm32g4/README.md) ("Two boards on one bench"), [docs/porting.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/docs/porting.md) ("The two-board bench") and [docs/measurements/2026-12-06-v10-two-boards/](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/docs/measurements/2026-12-06-v10-two-boards/README.md).

@@ -1,6 +1,6 @@
 # Key decisions
 
-The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D20 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
+The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D21 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
 
 ## How decisions are made
 
@@ -103,7 +103,7 @@ The decisions that shape the projects, each with its reason and the chapter that
 | TSC1 to each set every 20 ms, two sets per step | a step's frames fit the reference board's three transmit buffers; a Choice, not a J1939 rate | [11](history/11-a-ships-power-plant.md) |
 | The load port written down, with the pump, the propeller and the electrical plant behind it | the first load on several engines is the shape of the post-1.0 co-simulation; its contract is rehearsed in deterministic C | [11](history/11-a-ships-power-plant.md) |
 | When the switchboard's status is lost, the PMS holds its requests and sends no order | acting blind on a communication fault can be the dangerous choice on a ship, as in v0.6 | [11](history/11-a-ships-power-plant.md) |
-| The order to v1.0: Level 1 governs Level 2 (v0.8), the crane's kinematics (v0.9), the embedded control API (v1.0) | v1.0 is your firmware at both levels at once; the crane's anti-stall goes inside v0.8: it limits the pump on the engine speed the engine ECU reports, as the sources read do, not on its reported torque | [14](history/14-whats-next.md) |
+| The order to v1.0: Level 1 governs Level 2 (v0.8), the crane's kinematics (v0.9), the embedded control API (v1.0) | v1.0 is your firmware at both levels at once; the crane's anti-stall goes inside v0.8: it limits the pump on the engine speed the engine ECU reports, as the sources read do, not on its reported torque | [15](history/15-whats-next.md) |
 | The controller governs the board's ECU from the host in v0.8; the second board is v1.0's | the governing logic is the same `portable/machine_ctrl` on the host or on a board; what a board proves (timing, its CAN path, its watchdog, its port) belongs to "everything together on the board" | [12](history/12-level-1-governs-level-2.md) |
 | Two sets of criteria in one run, each naming the device it grades | with two devices under test, a failure must point at one; the ECU's criteria stay as in v0.4, the controller's read only its frames | [12](history/12-level-1-governs-level-2.md) |
 | A work speed of 1000 rpm while the lever asks for flow, instead of changing the reference ECU | at 750 rpm the ECU's governor and the bridge's delay oscillate under full load (F-101); a crane's control raises the diesel's speed with its pumps, and the ECU stays the fixed device | [12](history/12-level-1-governs-level-2.md) |
@@ -121,6 +121,18 @@ The decisions that shape the projects, each with its reason and the chapter that
 | The reference engine ECU claims its address, off by default | the board's engine shares a segment with a second engine that claims; `single` and every earlier Level 2 run stay unchanged | [13](history/13-the-cranes-kinematics.md) |
 | open-rig draws joints from trace columns, never a crane | the viewer must stay free of machines; the application's layout describes the chain | [13](history/13-the-cranes-kinematics.md) |
 | The overshoot at a release is written down, not fixed in v0.9 | its fix changes the controller's law, which is the maintainer's decision (F-102) | [13](history/13-the-cranes-kinematics.md) |
+
+### The embedded control API
+
+| Decision | Why | Chapter |
+|---|---|---|
+| The public API is the codec headers and the call pattern of the four reference units, under Semantic Versioning from 1.0.0 | SemVer asks for a declared public API at 1.0.0, and users already write against exactly these | [14](history/14-the-embedded-control-api.md) |
+| A minor version may add parameters, functions and messages; removing, renaming or changing a meaning is a major version | a breaking change is one that forces users to change their code (Zephyr's API lifecycle); users start from the default parameters | [14](history/14-the-embedded-control-api.md) |
+| The contexts stay plain structs whose fields are not contract (D21) | a unit is stored statically, so its size must be visible; opaque handles would need a heap or a size constant per unit | [14](history/14-the-embedded-control-api.md) |
+| The API is checked against a committed snapshot, and by an example built against the installed headers alone | a removal or a changed signature is caught before a release is | [14](history/14-the-embedded-control-api.md) |
+| EEC1's torque gets J1939's meaning in the reference ECU before 1.0.0 (F-99) | after 1.0.0 a changed meaning would be a major version | [14](history/14-the-embedded-control-api.md) |
+| The Level 1 board is a second NUCLEO-G431KB | it reuses the board platform and tools, so the work goes into the API and the two-board loop; the H755 becomes a v1.x | [14](history/14-the-embedded-control-api.md) |
+| Every board tool chooses its board by ST-LINK serial and refuses an ambiguous bench (F-105) | two boards of the same part cannot be told apart otherwise | [14](history/14-the-embedded-control-api.md) |
 
 ### Process
 
@@ -166,6 +178,9 @@ Decisions are not sacred. This is what changed, and the reason that changed it.
 | the power cap binds on `crane` | it does not: the lag at a lever step is held by the ramp and the anti-stall | the engine's steady full-load torque from 1000 rpm, 1280 Nm, is above the pump's 955 Nm at relief | [13](history/13-the-cranes-kinematics.md) |
 | speed with flow asks for the speed that gives the flow | 5 % more | the governor's droop under load left the slew at 97 % of its speed | [13](history/13-the-cranes-kinematics.md) |
 | v0.8's lever steps grade the crane at Level 2 | `scenarios/crane_l2/`, two of the crane's own | the lever steps move the hoist lever, which the crane mode does not read | [13](history/13-the-cranes-kinematics.md) |
+| the NUCLEO-H755ZIT6 as v1.0's Level 1 board (#84) | a second NUCLEO-G431KB; the H755 a later v1.x | the maintainer's choice when the bench was wired: the same board platform and tools | [14](history/14-the-embedded-control-api.md) |
+| the overshoot at a release written down as a limit (v0.9) | the pump eases down at 100 %/s on `crane` (SR-42) | the maintainer approved the fix with v1.0, before the API froze; the peak fell from 2241–2247 to 1895 rpm on the board | [14](history/14-the-embedded-control-api.md) |
+| SR-41: a spool never exceeds its lever | bounded in time: for 1.1 s after a release (Z3) | the ease-down holds a released spool above its lever | [14](history/14-the-embedded-control-api.md) |
 
 ## Check yourself
 
@@ -184,4 +199,4 @@ For example: the DUT-to-plant delay was declared 17.3 ms, and the board's captur
 With one plant any abstraction is a guess (ARCHITECTURE §9). It was extracted in v0.6, from the code that ran the diesel and the marine two-stroke side by side, with every earlier trace byte-identical.
 </details>
 
-**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-06.
+**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-06.
