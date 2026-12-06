@@ -5,9 +5,10 @@ open-rig is a static web page that shows what a run left behind:
 - one or two traces on a shared time axis, compared column by column;
 - the oracle's verdicts drawn over them;
 - the run's CAN frames, decoded with a DBC;
-- a cluster: what the cab's instruments would show, read from those frames, at a play head that can replay the run.
+- a cluster: what the cab's instruments would show, read from those frames, at a play head that can replay the run;
+- since v0.5, the machine itself at the play head, drawn as a chain of joints from trace columns.
 
-It is plain JavaScript: no build step, no external scripts or fonts, and nothing is uploaded. It is served at [open-heavy-machinery.github.io/open-rig](https://open-heavy-machinery.github.io/open-rig/). Repository: [Open-Heavy-Machinery/open-rig](https://github.com/Open-Heavy-Machinery/open-rig/tree/v0.4).
+It is plain JavaScript: no build step, no external scripts or fonts, and nothing is uploaded. It is served at [open-heavy-machinery.github.io/open-rig](https://open-heavy-machinery.github.io/open-rig/). Repository: [Open-Heavy-Machinery/open-rig](https://github.com/Open-Heavy-Machinery/open-rig/tree/v0.5).
 
 ## A viewer, not a judge
 
@@ -36,9 +37,19 @@ The cluster shows what an operator would see in the cab at the **play head**. It
 
 The play head stays where a click puts it. **Play** moves it at 1×, 2× or 4× real time; you can step one frame or jump to the next DM1 change.
 
+## The kinematic view (v0.5)
+
+The kinematic view draws the machine at the play head, in a side view and a top view. It reads **the trace only**, through a `kinematics` block in the application's layout, and knows joints, not machines:
+
+- **each link is a joint driven by one trace column:** a revolute joint about a vertical axis (a slew) or a horizontal one (a luffing angle), a prismatic joint (a telescopic boom), or a rope with its falls, read from another column;
+- **a link can carry an offset** along and above its joint, and **a marker**: a column whose value is shown on the link from a threshold, such as the load moment's utilisation from 90 %;
+- **an optional `check`** names the trace's own radius and height columns. The page prints them beside the chain's end, so a layout that disagrees with the plant shows it.
+
+A layout that names a missing column says which, and draws no chain. open-crank v0.9's crane is the first chain: slew, luffing, the boom and the rope, in `viewer-crane.json` ([open-crank #86](https://github.com/Open-Heavy-Machinery/open-crank/pull/86)). A test checks that the hook drawn lands within a pixel of the trace's radius and hook height at every row of the example, and CI still checks that the code names no machine.
+
 ## Why it exists
 
-Debugging a failed criterion from a text report means reading "first violation at 8.30 s: tsc1_override = 1" and imagining the plot. open-tick's verdict files (v0.2.1) were pulled by open-crank v0.3's fault scenarios, which fail criteria on purpose, and open-rig v0.2 draws them. The bus view (v0.3) followed for the faults that happen on the bus: a frame dropped, delayed or corrupted, and what the controller did next. The cluster (v0.4) shows the same run as the cab would: whether a lamp was lit, and whether what you see is current.
+Debugging a failed criterion from a text report means reading "first violation at 8.30 s: tsc1_override = 1" and imagining the plot. open-tick's verdict files (v0.2.1) were pulled by open-crank v0.3's fault scenarios, which fail criteria on purpose, and open-rig v0.2 draws them. The bus view (v0.3) followed for the faults that happen on the bus: a frame dropped, delayed or corrupted, and what the controller did next. The cluster (v0.4) shows the same run as the cab would: whether a lamp was lit, and whether what you see is current. The kinematic view (v0.5) came with open-crank v0.9, the first machine that moves: a criterion about a load moment is easier to read beside the boom it was computed from.
 
 ## Using it
 
@@ -54,7 +65,7 @@ Links can name the files to load, such as `index.html?a=examples/hoist_step.csv&
 
 ## What it is not yet
 
-The first plan described open-rig as a kinematic view of the machine, fed live over a WebSocket. That is *(planned)*; today it is a viewer of recorded runs, and its cluster replays them. The kinematic view is now specified, still without anything live: a side and a top view at the play head, drawn as a chain of joints (revolute, revolute, prismatic, rope) from trace columns that the application's layout names, with no machine name in open-rig's code. It comes with open-crank v0.9's crane; its ROADMAP leaves it unnumbered, and the maintainer chose to number it v0.5 when it is built ([open-rig #8](https://github.com/Open-Heavy-Machinery/open-rig/pull/8)). It drives nothing. The repository's GitHub description still says the old plan.
+The first plan described open-rig as a kinematic view of the machine, fed live over a WebSocket. The kinematic view exists since v0.5, but nothing is live: it is a viewer of recorded runs, and its cluster and its joints replay them. It drives nothing. The engine-angle view (crank, cam and the injection pulses over 720°) is *(planned)*. The repository's GitHub description still says the old plan.
 
 ## Check yourself
 
@@ -83,4 +94,9 @@ No: it becomes stale after 3 × 1000 ms = 3 s of silence. At 2.5 s it shows its 
 Because it shows what the machine said on the bus, as a cab would: a frame lost on the way, or a message that stopped, shows up as an old value. The trace holds the plant's truth, which no cab sees.
 </details>
 
-**Sources:** open-rig [README.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.4/README.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.4/ROADMAP.md); the kinematic view as specified in [open-rig #8](https://github.com/Open-Heavy-Machinery/open-rig/pull/8) (no tag holds it yet); open-tick [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/ROADMAP.md) (v0.2.1, v0.3.1); open-rig #2 (verdicts), #3 (the bus view), #4 (the DM1 over BAM example), #5 (the cluster); open-crank #56 (the DBC's SPN attributes and the `cluster` block).
+<details markdown="1"><summary>6. A layout's kinematic chain names a column `crane.boom_m` that the trace does not have. What does the view do?</summary>
+
+It says which column is missing and draws no chain. Drawing the other joints would put the hook somewhere the machine never was.
+</details>
+
+**Sources:** open-rig [README.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.5/README.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.5/ROADMAP.md) (v0.5), [src/kinematics.js](https://github.com/Open-Heavy-Machinery/open-rig/blob/v0.5/src/kinematics.js); open-rig #8 (the kinematic view specified), #9 (built), #11 (numbered v0.5); open-crank [viewer-crane.json](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.9.0/viewer-crane.json); open-tick [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/ROADMAP.md) (v0.2.1, v0.3.1); open-rig #2 (verdicts), #3 (the bus view), #4 (the DM1 over BAM example), #5 (the cluster); open-crank #56 (the DBC's SPN attributes and the `cluster` block).

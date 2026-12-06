@@ -77,7 +77,7 @@ So a crossed wire is named by its width, and an open one by its silence. It take
 |---|---|---|
 | `wirecheck.py` | every wire, one by one | about 15 s |
 | `ecucheck.py` | the ECU at fixed speeds (200–2400 rpm) with no plant: every injection on its cylinder, its start within 0.5° of TDC − 10°, p99 ≤ 0.1°; EEC1 every 10 ms | about 4 min |
-| `hilrun.py` | the closed loop: plant on the PC at 1 ms, ECU on the board, every Level 2 scenario judged on its criteria. It retries a run that ended not-ok once | about 4 min |
+| `hilrun.py` | the closed loop: plant on the PC at 1 ms, ECU on the board, every Level 2 scenario judged on its criteria. It retries a run that ended not-ok once. `--mc` runs the reference machine controller as its own process on the bus (v0.8); `--machine crane` adds a second, simulated engine and the crane, and flashes the claiming ECU (v0.9) | about 4 min |
 
 On 2026-11-28 the closed loop passed **29 of 29 criteria**, with the start of injection within 0.0264° (p99) and 0.0301° (max) of its angle ([measurements](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/docs/measurements/2026-11-28-hil/README.md)). One scenario, `crank_tooth_lost`, runs only in memory, because the bridge cannot remove a tooth.
 

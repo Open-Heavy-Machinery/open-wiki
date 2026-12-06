@@ -1,6 +1,6 @@
 # 12. Level 1 governs Level 2 (2026-12-05)
 
-**Covers:** open-crank v0.8 (a machine controller and an engine ECU as devices under test in one loop, and the reference controller's anti-stall) and its `v0.8.0` release. open-tick did not change: open-crank v0.8.0 is built on open-tick v0.5.0. **Before:** [11. A ship's power plant](11-a-ships-power-plant.md). **Next:** [13. What comes next](13-whats-next.md).
+**Covers:** open-crank v0.8 (a machine controller and an engine ECU as devices under test in one loop, and the reference controller's anti-stall) and its `v0.8.0` release. open-tick did not change: open-crank v0.8.0 is built on open-tick v0.5.0. **Before:** [11. A ship's power plant](11-a-ships-power-plant.md). **Next:** [13. The crane's kinematics](13-the-cranes-kinematics.md).
 
 ## The problem
 

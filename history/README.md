@@ -1,6 +1,6 @@
 # History
 
-How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, to a marine two-stroke on 2026-12-04, to a ship's power plant on 2026-12-05, and to Level 1 governing Level 2 the same day. Each chapter tells one era the same way:
+How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, to a marine two-stroke on 2026-12-04, to a ship's power plant on 2026-12-05, to Level 1 governing Level 2 the same day, and to a crane that moves on 2026-12-06. Each chapter tells one era the same way:
 
 - the problem;
 - what was decided, and why;
@@ -23,7 +23,8 @@ The ideas themselves are explained in the [concept pages](../concepts/); here is
 | [10. A marine two-stroke](10-a-marine-two-stroke.md) | 12-04 | open-crank v0.6.0 | a ship's engine on its own protocol; the plant interface read from two real plants |
 | [11. A ship's power plant](11-a-ships-power-plant.md) | 12-05 | open-crank v0.7.0 | four generator sets on one bus, a PMS as the device under test, the load port written down |
 | [12. Level 1 governs Level 2](12-level-1-governs-level-2.md) | 12-05 | open-crank v0.8.0 | a machine controller and an engine ECU as devices under test in one loop, on the board; anti-stall on a lever step |
-| [13. What comes next](13-whats-next.md) | — | *(planned)* | the crane's kinematics, v1.0, Renode |
+| [13. The crane's kinematics](13-the-cranes-kinematics.md) | 12-06 | open-crank v0.9.0; open-rig v0.5 | a two-engine crane, four movements on one pump, a load moment limiter; the machine drawn as joints; 40 of 40 on the board |
+| [14. What comes next](14-whats-next.md) | — | *(planned)* | v1.0, Renode |
 
 The decisions that run through every chapter, and the ones that were reversed, are collected in [Key decisions](../decisions.md).
 
@@ -55,6 +56,9 @@ The decisions that run through every chapter, and the ones that were reversed, a
        the reference PMS; the PMS on the board, 36.9 % bus load; open-crank v0.7.0;
        the v0.8 design; the external-controller mode; anti-stall, F-101 and the work speed;
        Level 1 governs Level 2 on the board, 74 of 74; open-crank v0.8.0
+12-06  the v0.9 design; the crane's plant behind the load port; OC_CRANE_*; flow sharing,
+       speed with flow and the load moment limiter; the ECU claims; Level 2 with a second engine;
+       the kinematic view (open-rig v0.5); the crane on the board, 40 of 40; open-crank v0.9.0
 ```
 
 ## Where this story comes from
