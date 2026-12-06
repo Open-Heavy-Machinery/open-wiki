@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 106 findings recorded from 2026-11-22 to 2026-12-06, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 113 findings recorded from 2026-11-22 to 2026-12-06, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -131,12 +131,19 @@ This is the public catalogue of the 106 findings recorded from 2026-11-22 to 202
 | F-104 | 12-06 | open-crank #86, the bench | The Tang Nano 20K on a root USB port produced no USB event in the kernel log at all; another cable fixed it | with no USB event, the cable is the first suspect | fixed (cable) |
 | F-105 | 12-06 | open-crank v1.0, the bench | With a second NUCLEO-G431KB on the bus, the board tools cannot tell the two boards apart: both are the same part, one flashing tool programs whichever ST-LINK it finds first, and the run tool stops with two serial ports | every tool in `tools/board/` chooses its board by ST-LINK serial and refuses an ambiguous bench; a CTest checks it against a fake sysfs | fixed (open-crank #89) |
 | F-106 | 12-06 | open-crank #88 | Own: a commit subject outside the repository's style (`docs:` where the ROADMAP's commits use `docs(roadmap):`); the subject was written before reading the last ones | the last subjects are read before a branch's first commit, not only the trailers | rule |
+| F-107 | 12-06 | open-crank v1.0, the bench | The Tang Nano 20K's USB link dropped 319 times in about three hours with the Level 2 harness connected; none with the Tang alone on its port | the harness reseated and checked, the Tang pressed back into the breadboard, the two analog wires removed until their filter is built; the spoiled runs repeated | worked around; cause open |
+| F-108 | 12-06 | open-crank v1.0, the bench | At the reconnection the harness was miswired: crank and cam swapped, the injectors shifted by one | `wirecheck.py` after any change to the harness and before any run, as before; eight of eight lines right after two rounds | fixed |
+| F-109 | 12-06 | open-crank v1.0, the bench | Own: a diagnosis named F-108's miswiring as the cause of F-107, though the miswiring was made during the diagnosis, after the disconnects began | before a cause is named, check that it existed when the symptom began; faults made by a diagnosis are listed apart | fixed; rule |
+| F-110 | 12-06 | open-crank #89 | Own: the run tool programmed the claiming controller for `single`, whose engine ECU does not claim | the controller's firmware is chosen per machine, as `bench.sh` does | fixed (open-crank v1.0.0) |
+| F-111 | 12-06 | open-crank #89 | Own: a new public constant, declared and not used, was a MISRA rule 2.5 finding in CI that the development PC's cppcheck did not report (F-77) | a new public macro in `portable/` is used in its unit in the same commit; CI's report decides | fixed; rule |
+| F-112 | 12-06 | open-crank #89 | Own: a figure in the pull request's description, a peak at 200 %/s, came from no run | replaced by the sweep's 1972–1992 rpm; every figure is copied from the file that holds it (F-100) | fixed; rule |
+| F-113 | 12-06 | open-crank #90 | The release pull request was merged as a draft, before its "ready to merge" comment | for a release, say when CI should finish and post the ready comment as soon as it is green; a merged draft is reported, not rewritten | rule |
 
 ## By the numbers
 
-Of the 106:
+Of the 113:
 
-- **41 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **45 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
