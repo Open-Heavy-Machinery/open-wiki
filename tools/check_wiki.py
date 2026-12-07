@@ -21,7 +21,7 @@ import unicodedata
 
 ORG = "Open-Heavy-Machinery"
 # Repositories whose files a page may link to; each link must name a tag or a full SHA.
-PINNED_REPOS = ("open-crank", "open-tick", "open-rig")
+PINNED_REPOS = ("open-crank", "open-tick", "open-rig", "open-crane")
 TAG = re.compile(r"^v\d+\.\d+(\.\d+)?(-[0-9A-Za-z.]+)?$")
 # A full commit SHA is as fixed as a tag; a short one could become ambiguous.
 SHA = re.compile(r"^[0-9a-f]{40}$")

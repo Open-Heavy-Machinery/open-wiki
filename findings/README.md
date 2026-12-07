@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 115 findings recorded from 2026-11-22 to 2026-12-07, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 121 findings recorded from 2026-11-22 to 2026-12-07, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -139,13 +139,19 @@ This is the public catalogue of the 115 findings recorded from 2026-11-22 to 202
 | F-112 | 12-06 | open-crank #89 | Own: a figure in the pull request's description, a peak at 200 %/s, came from no run | replaced by the sweep's 1972–1992 rpm; every figure is copied from the file that holds it (F-100) | fixed; rule |
 | F-113 | 12-06 | open-crank #90 | The release pull request was merged as a draft, before its "ready to merge" comment | for a release, say when CI should finish and post the ready comment as soon as it is green; a merged draft is reported, not rewritten | rule |
 | F-114 | 12-07 | open-rig #12 | Own: a pull request's description named a stale public page that does not exist, an open-rig page on the website, written from the other repositories' pattern before the search that should have produced it | a stale-pages section names only pages found by searching the public repositories at their `main`, and never says "if" | fixed; rule |
-| F-115 | 12-07 | open-crane | open-crane has no CI, so its first pull request could not meet the "CI green" rule and was merged from draft; the maintainer's end-of-session check did not list the repository | open-crane's CI and installer are a task of their own | open |
+| F-115 | 12-07 | open-crane | open-crane has no CI, so its first pull request could not meet the "CI green" rule and was merged from draft; the maintainer's end-of-session check did not list the repository | open-crane's CI and installer are a task of their own | fixed (CI, open-crane #2) |
+| F-116 | 12-07 | open-crane #2 | Own: a lock file gave a dependency an environment marker from memory (only before Python 3.11), though another package needs it on every version; the hash-checked install refused Python 3.12 | a lock's markers are copied from the resolver's output or the package's own metadata, never assumed; the CI step that runs the installer fails on its error | fixed; rule |
+| F-117 | 12-07 | open-crane #3 | Own: a file of the maintainer's (`.gitignore`) was overwritten by one written blind, without checking that it existed | restored byte for byte in the same pull request; before writing a file, check that it does not exist, and read `git status` before committing | fixed; rule |
+| F-118 | 12-07 | open-crane #3 | Own: the first CI run of the live `vcan` test lost its outputs to a relative path used after a `cd`, and a local run hung on a signal sent to a subshell instead of the program | output directories made absolute before any `cd`; background programs started with `exec`; a script is run in CI's form before the push | fixed |
+| F-119 | 12-07 | open-crane v0.1 | MuJoCo's `mj_forward` does not close an equality: posing only the luffing joint left the luffing cylinder detached from the boom | in the puppet view every equality a pose touches is closed by geometry, and a test keeps it below 1 µm | worked around |
+| F-120 | 12-07 | open-crane #3 | Own: F-82 again: the puppet view called a camera binding with an older MuJoCo's signature, which would have failed on the first mouse drag; CI drew frames but drove no input | the view's self-test drives every input callback and checks that the camera moved, in CI; a binding is read on the pinned version before use | fixed; rule |
+| F-121 | 12-07 | open-crane #3 | Own: the README's commands failed in a developer's shell, whose `PYTHONPATH` put an older MuJoCo before the installed one; every check had passed extra flags by hand, and CI has no `PYTHONPATH` | the installer prints a launcher that ignores `PYTHONPATH` and the user's site-packages, checked in CI; a README's commands are run as written, in a shell like the users' | fixed; rule |
 
 ## By the numbers
 
-Of the 115:
+Of the 121:
 
-- **46 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **51 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
