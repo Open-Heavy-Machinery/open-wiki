@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 121 findings recorded from 2026-11-22 to 2026-12-07, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 127 findings recorded from 2026-11-22 to 2026-12-07, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -146,12 +146,18 @@ This is the public catalogue of the 121 findings recorded from 2026-11-22 to 202
 | F-119 | 12-07 | open-crane v0.1 | MuJoCo's `mj_forward` does not close an equality: posing only the luffing joint left the luffing cylinder detached from the boom | in the puppet view every equality a pose touches is closed by geometry, and a test keeps it below 1 µm | worked around |
 | F-120 | 12-07 | open-crane #3 | Own: F-82 again: the puppet view called a camera binding with an older MuJoCo's signature, which would have failed on the first mouse drag; CI drew frames but drove no input | the view's self-test drives every input callback and checks that the camera moved, in CI; a binding is read on the pinned version before use | fixed; rule |
 | F-121 | 12-07 | open-crane #3 | Own: the README's commands failed in a developer's shell, whose `PYTHONPATH` put an older MuJoCo before the installed one; every check had passed extra flags by hand, and CI has no `PYTHONPATH` | the installer prints a launcher that ignores `PYTHONPATH` and the user's site-packages, checked in CI; a README's commands are run as written, in a shell like the users' | fixed; rule |
+| F-122 | 12-07 | open-crane v0.1, criterion 5 rehearsal | The puppet view's window stopped taking frames for 5.7 s while it was being handled; the socket's receive buffer overflowed and about 250 sensor frames were lost (lag p99 5490 ms) | the measurement procedure says to watch the window without touching it; gaps above 100 ms are reported and a failed run is kept; counting the kernel's drops accepted for after `v0.1.0` | known limit; rule |
+| F-123 | 12-07 | open-crane #3 | Own: a block of the measurement README used variables inside `bash -c '…'` without passing them, so the inner shell would have seen them empty; caught by running the block as written before the commit | values go into `bash -c` as arguments; a README block is extracted from the file and run as written before the commit | fixed; rule |
+| F-124 | 12-07 | open-crane v0.1, criterion 5 | Own: a trailing `&` on a `&&` list sent a first-time install to the background with the view, during a board run; that run still passed, and the second followed the procedure | in a measured run the set-up is done first, and `&` goes on one command, never on a `&&` list | fixed; rule |
+| F-125 | 12-07 | open-crane v0.1, criterion 5 | The puppet view drew 34.5 and 40.5 fps on a 144 Hz laptop display with an integrated GPU (criterion: at least 30), and 59.8 on a 60 Hz one | stated as a risk in the release's known limits; a per-frame swap log accepted for after `v0.1.0` | known limit; cause open |
+| F-126 | 12-07 | phase (b) design | Own: the ready comments' links to CI runs took the repository's name from a local folder, so they pointed at pages that do not exist; fixed by editing the comments before any merge | a link to GitHub names the repository explicitly, never from a local path | fixed; rule |
+| F-127 | 12-07 | phase (b) design | open-crank's reference controller carries its crane's calibration as a constant, fitted to `boom60`, so a plant of another shape in front of it would read wrong loads and radii; open-crane's model is LTM 1400 class | phase (b) uses a `boom60`-shaped MuJoCo crane; a configurable calibration would change the controller's portable code and is out of phase (b) | known limit; decided |
 
 ## By the numbers
 
-Of the 121:
+Of the 127:
 
-- **51 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **54 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
