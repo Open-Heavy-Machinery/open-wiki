@@ -1,6 +1,6 @@
 # Glossary
 
-Each term in a sentence or two, with the page that explains it. The authoritative definition, where one exists, is in the linked repository document. open-tick's own vocabulary is in its [VISION.md §4](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md).
+Each term in a sentence or two, with the page that explains it. The authoritative definition, where one exists, is in the linked repository document. open-tick's own vocabulary is in its [VISION.md §4](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md).
 
 ## The project's own words
 
@@ -129,4 +129,4 @@ SA, the source address. The PGN says which message it is, and an SPN names one q
 An underrun is one step without a fresh setpoint (the bridge holds the last one). A run with any underrun is degraded. A run whose link is silent for 100 ms is aborted: outputs at rest, no resume.
 </details>
 
-**Sources:** the pages linked above; open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §4; open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md), [docs/parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/parameters.md).
+**Sources:** the pages linked above; open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md) §4; open-crank [docs/bus-interface.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/bus-interface.md), [docs/parameters.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.5.0/docs/parameters.md).
