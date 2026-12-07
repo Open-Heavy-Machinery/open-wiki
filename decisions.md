@@ -1,6 +1,6 @@
 # Key decisions
 
-The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D21 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
+The decisions that shape the projects, each with its reason and the chapter that tells the story. open-crank's own numbered decisions D1–D21 are in its [ARCHITECTURE.md §7](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md); open-tick's are in its [VISION.md §5](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md). This page gathers the ones that cross repositories, and adds the ones that were reversed.
 
 ## How decisions are made
 
@@ -199,4 +199,4 @@ For example: the DUT-to-plant delay was declared 17.3 ms, and the board's captur
 With one plant any abstraction is a guess (ARCHITECTURE §9). It was extracted in v0.6, from the code that ran the diesel and the marine two-stroke side by side, with every earlier trace byte-identical.
 </details>
 
-**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.5.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-06.
+**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-06.
