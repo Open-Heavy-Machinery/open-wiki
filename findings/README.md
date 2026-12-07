@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 113 findings recorded from 2026-11-22 to 2026-12-06, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 115 findings recorded from 2026-11-22 to 2026-12-07, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -106,8 +106,8 @@ This is the public catalogue of the 113 findings recorded from 2026-11-22 to 202
 | F-79 | 12-04 | open-crank #67 | `check_requirements.py` read no machine directory's criteria, and CI's `traces` job compared no machine directory's scenarios | both read every machine's directory (164 criteria cite a requirement, not 93); a check is compared with the CI workflow when it is described | fixed |
 | F-80 | 12-04 | open-crank v0.6, sources | The class register refuses automated fetches; the engine maker's documents come compressed or over the fetch limit; an AI search summary offered as a source contradicted itself | a register entry is read by the maintainer; a document is read from the saved file and cited by its number and date; a summary is a lead, never a source | known limit; rule |
 | F-81 | 12-04 | organisation profile #13 | Own: a pull request description said a check had been done before it was | a description names only checks already run; a planned one is written as planned | rule |
-| F-82 | 12-04 | a MuJoCo crane sandbox (not published) | Own: an interactive viewer crashed on the first mouse drag, from a binding whose signature had changed; its self-test never drove the mouse | a self-test of an interactive program drives every input callback once; a binding's signature is checked on the installed version before use | fixed |
-| F-83 | 12-04 | a MuJoCo crane sandbox (not published) | Own: a stability index jumped from 0.77 to 1.0 when a pad lifted, and its test passed because the load landed, not because the limiter acted | the index is the centre of pressure against the support polygon; a safety test asserts what proves the mechanism acted, and is run once with it off to see it fail | fixed |
+| F-82 | 12-04 | open-crane, a sandbox then (public since 12-05) | Own: an interactive viewer crashed on the first mouse drag, from a binding whose signature had changed; its self-test never drove the mouse | a self-test of an interactive program drives every input callback once; a binding's signature is checked on the installed version before use | fixed |
+| F-83 | 12-04 | open-crane, a sandbox then (public since 12-05) | Own: a stability index jumped from 0.77 to 1.0 when a pad lifted, and its test passed because the load landed, not because the limiter acted | the index is the centre of pressure against the support polygon; a safety test asserts what proves the mechanism acted, and is run once with it off to see it fail | fixed |
 | F-84 | 12-04 | open-crank #70 | Own: a ready comment gave a total (35 scenarios) that its own parts did not add up to (31) | the numbers pass covers every text that goes to GitHub, ready comments included; a total is written with its parts | fixed; rule |
 | F-85 | 12-04 | open-crank #67–#71 | CI took about 22 min: the `vcan` suite runs in real time, and every mutation ran the tests serially, twice | #71: both jobs in four shards, the tests in parallel; about 6 min, nothing under test changed | fixed |
 | F-86 | 12-04 | open-crank #69 | On the board, `vessel`'s reactions read from the controller's DM1 differ from memory by less than 1 s, and two read from the order by 70 ms, all within their criteria | the DM1's: the board starts before the bench, so its once-a-second DM1 falls elsewhere in the second; the 70 ms not traced in v0.6 | known limit; open |
@@ -138,14 +138,16 @@ This is the public catalogue of the 113 findings recorded from 2026-11-22 to 202
 | F-111 | 12-06 | open-crank #89 | Own: a new public constant, declared and not used, was a MISRA rule 2.5 finding in CI that the development PC's cppcheck did not report (F-77) | a new public macro in `portable/` is used in its unit in the same commit; CI's report decides | fixed; rule |
 | F-112 | 12-06 | open-crank #89 | Own: a figure in the pull request's description, a peak at 200 %/s, came from no run | replaced by the sweep's 1972–1992 rpm; every figure is copied from the file that holds it (F-100) | fixed; rule |
 | F-113 | 12-06 | open-crank #90 | The release pull request was merged as a draft, before its "ready to merge" comment | for a release, say when CI should finish and post the ready comment as soon as it is green; a merged draft is reported, not rewritten | rule |
+| F-114 | 12-07 | open-rig #12 | Own: a pull request's description named a stale public page that does not exist, an open-rig page on the website, written from the other repositories' pattern before the search that should have produced it | a stale-pages section names only pages found by searching the public repositories at their `main`, and never says "if" | fixed; rule |
+| F-115 | 12-07 | open-crane | open-crane has no CI, so its first pull request could not meet the "CI green" rule and was merged from draft; the maintainer's end-of-session check did not list the repository | open-crane's CI and installer are a task of their own | open |
 
 ## By the numbers
 
-Of the 113:
+Of the 115:
 
-- **45 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **46 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
 
-**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-06); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
+**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-07); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).

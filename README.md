@@ -51,7 +51,7 @@ Unknown words: the [Glossary](glossary.md).
 `tools/check_wiki.py` runs in CI on every pull request. It checks:
 
 - every relative link and anchor;
-- that every link into another repository names a tag;
+- that every link into another repository names a tag, or a full commit SHA when the text it cites is not in a tag yet;
 - that no page carries a local path, a machine name or a serial number;
 - that every page has its "Check yourself" and "Sources".
 
