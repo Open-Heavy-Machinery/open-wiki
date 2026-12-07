@@ -5,8 +5,8 @@
 1. Every relative link (Markdown or HTML) points to a file that exists, and
    an anchor on a Markdown page points to one of its headings.
 2. Every link into another Open Heavy Machinery repository's files names a
-   tag (``blob/v0.4.0/...``), never a branch, so a page keeps describing the
-   code it was written against.
+   tag (``blob/v0.4.0/...``) or a full 40-character commit SHA, never a
+   branch, so a page keeps describing the code it was written against.
 3. No page carries private data: local paths, machine names, serial numbers.
 4. Every page except an index (``README.md``) ends its teaching with a
    "Check yourself" section and names its sources.
@@ -20,9 +20,11 @@ import sys
 import unicodedata
 
 ORG = "Open-Heavy-Machinery"
-# Repositories whose files a page may link to; each link must name a tag.
+# Repositories whose files a page may link to; each link must name a tag or a full SHA.
 PINNED_REPOS = ("open-crank", "open-tick", "open-rig")
 TAG = re.compile(r"^v\d+\.\d+(\.\d+)?(-[0-9A-Za-z.]+)?$")
+# A full commit SHA is as fixed as a tag; a short one could become ambiguous.
+SHA = re.compile(r"^[0-9a-f]{40}$")
 
 PRIVATE = [
     (re.compile(r"/home/"), "a local home path"),
@@ -88,8 +90,8 @@ def check_link(page, root, target, cache):
         return None
     if target.startswith(("http://", "https://")):
         m = re.match(rf"https://github\.com/{ORG}/([^/]+)/(blob|tree|raw)/([^/]+)/", target)
-        if m and m.group(1) in PINNED_REPOS and not TAG.match(m.group(3)):
-            return f"link into {m.group(1)} uses '{m.group(3)}', not a tag: {target}"
+        if m and m.group(1) in PINNED_REPOS and not (TAG.match(m.group(3)) or SHA.match(m.group(3))):
+            return f"link into {m.group(1)} uses '{m.group(3)}', not a tag or a full SHA: {target}"
         return None
     if target.startswith("{{"):
         return None
