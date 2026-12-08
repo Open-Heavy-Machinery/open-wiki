@@ -2,16 +2,16 @@
 
 How the [Open Heavy Machinery](https://open-heavy-machinery.github.io) projects fit together, how they came to be, and why they are the way they are.
 
-The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
+The repositories document themselves one at a time: open-crank's [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.1/ARCHITECTURE.md), open-tick's [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md) and its specifications. This wiki covers what none of them can on its own:
 
 - the system as a whole;
 - the ideas you need to read it;
 - the story of how it was built: what was tried, what broke and what each failure changed;
 - how a maintainer and an AI agent built it together.
 
-**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v1.0.0`, open-tick's `v0.6.0`, open-rig's `v0.5` and open-crane's `v0.1.0`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
+**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v1.1.1`, open-tick's `v0.6.0`, open-rig's `v0.5` and open-crane's `v0.3.0`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
 
-**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming, to open-crank v0.6.0 (2026-12-04): a marine two-stroke and the plant interface, to open-crank v0.7.0 (2026-12-05): a ship's electrical plant, a power management system and the load port, to open-crank v0.8.0 (2026-12-05): a machine controller governing an engine ECU, both devices under test in one loop, and the reference controller's anti-stall, and to open-crank v0.9.0 and open-rig v0.5 (2026-12-06): a two-engine crane whose four movements share one pump, a load moment limiter, and the machine drawn as a chain of joints, and to open-crank v1.0.0 (2026-12-06): a public API under Semantic Versioning, and both levels on two boards at once, and to open-tick v0.6.0 (2026-12-07): a lockstep co-simulation link, through which a physics engine runs beside the machine.** Anything marked *(planned)* does not exist yet.
+**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming, to open-crank v0.6.0 (2026-12-04): a marine two-stroke and the plant interface, to open-crank v0.7.0 (2026-12-05): a ship's electrical plant, a power management system and the load port, to open-crank v0.8.0 (2026-12-05): a machine controller governing an engine ECU, both devices under test in one loop, and the reference controller's anti-stall, and to open-crank v0.9.0 and open-rig v0.5 (2026-12-06): a two-engine crane whose four movements share one pump, a load moment limiter, and the machine drawn as a chain of joints, and to open-crank v1.0.0 (2026-12-06): a public API under Semantic Versioning, and both levels on two boards at once, and to open-tick v0.6.0 (2026-12-07): a lockstep co-simulation link, through which a physics engine runs beside the machine, and to open-crank v1.1.0 and v1.1.1 and open-crane v0.2.0 and v0.3.0 (2026-12-08): MuJoCo's crane behind the load port, in lockstep in SIL and against the Level 1 board in real time.** Anything marked *(planned)* does not exist yet.
 
 ## Three ways to read it
 
@@ -22,6 +22,7 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 - [open-crank](components/open-crank.md), the engine;
 - [open-tick](components/open-tick.md), the core;
 - [open-rig](components/open-rig.md), the viewer;
+- [open-crane](components/open-crane.md), the MuJoCo crane;
 - [The bench](components/the-bench.md), the hardware on the desk.
 
 **By concept.** Each of these explains one idea from the ground up, with the project's own examples:
