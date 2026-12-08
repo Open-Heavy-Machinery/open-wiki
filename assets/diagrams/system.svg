@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="t d">
   <title id="t">Open Heavy Machinery: one run, end to end</title>
-  <desc id="d">A scenario file and its criteria go into a run on the host. On the host, open-crank (the plant, the simulated engine ECU, the bench) runs on open-tick (the clock and driver, the scenario player, links with faults, the oracle and the writers). open-tick reaches the device under test through one of three bridges: in memory, SocketCAN (vcan or a USB-CAN adapter), or the Tang Nano 20K on the pins. The device under test is a Level 1 machine controller on CAN, or a Level 2 engine ECU on pins and CAN. Each run writes a trace, a frame log, a verdict file and, on the bridge, a budget file; open-rig draws them.</desc>
+  <desc id="d">A scenario file and its criteria go into a run on the host. On the host, open-crank (the plant, the simulated engine ECU, the bench) runs on open-tick (the clock and driver, the scenario player, links with faults, the oracle and the writers). open-tick reaches the device under test through one of three bridges: in memory, SocketCAN (vcan or a USB-CAN adapter), or the Tang Nano 20K on the pins. The device under test is a Level 1 machine controller on CAN, or a Level 2 engine ECU on pins and CAN. Each run writes a trace, a frame log, a verdict file and, on the bridge, a budget file; open-rig draws them. On the machine crane_mj, open-crank's bench also steps a peer process, open-crane's MuJoCo crane, in lockstep over open-tick's co-simulation link.</desc>
   <style>
     .bg { fill: #0d1117; }
     .box { fill: #161b22; stroke: #30363d; stroke-width: 1.5; rx: 8; }
@@ -88,4 +88,14 @@
   <text class="s" x="35" y="435">the viewer, in a browser:</text>
   <text class="s" x="35" y="452">plots, verdicts, the bus</text>
   <path class="a" d="M230 430 L190 430"/>
+
+  <!-- a machine in a 3D engine (open-crank v1.1, open-crane v0.2) -->
+  <rect class="box" x="20" y="185" width="170" height="135" rx="8"/>
+  <text class="t" x="35" y="210">open-crane</text>
+  <text class="s" x="35" y="230">MuJoCo, a peer process:</text>
+  <text class="s" x="35" y="247">the crane's mechanics,</text>
+  <text class="s" x="35" y="264">in lockstep each step</text>
+  <text class="m" x="35" y="288">crane_mj</text>
+  <text class="s" x="35" y="306">over open-tick's link</text>
+  <path class="a" style="marker-start: url(#arrow)" d="M190 250 L215 250 L215 125 L250 125"/>
 </svg>
