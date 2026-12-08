@@ -59,7 +59,7 @@ These are the rules that mattered most. Each one exists because something went w
 
 ## The agent's own mistakes
 
-The [findings](findings/README.md) record 39 mistakes marked as the project's own, most of them the agent's. They are listed here because the way they were handled is part of the method. **Each one became a written rule or a check, the same day**:
+The [findings](findings/README.md) mark which mistakes were the project's own, most of them the agent's; their catalogue keeps the count. They are listed here because the way they were handled is part of the method. **Each one became a written rule or a check, the same day**:
 
 | Slip | Rule it produced |
 |---|---|

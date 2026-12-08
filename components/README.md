@@ -5,4 +5,5 @@ One page per repository, plus one for the hardware. Each says what lives where, 
 - [open-crank](open-crank.md): the engine, the reference firmware and the board scripts.
 - [open-tick](open-tick.md): the core: time, scenarios, oracle, bridges, gateware.
 - [open-rig](open-rig.md): the viewer.
+- [open-crane](open-crane.md): the MuJoCo crane: a view of open-crank's crane, then its mechanics as a co-simulation peer.
 - [The bench](the-bench.md): the boards, the wires, and what CI can and cannot do.

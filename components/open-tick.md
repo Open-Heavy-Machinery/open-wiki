@@ -48,7 +48,7 @@ Other programs depend on open-tick through files and a protocol, so these are wr
 | [link faults](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/docs/link-faults.md) | scenarios (`fault.link.<name>.*`) |
 | [bridge protocol v1 and fidelity contract v1](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/docs/bridge-protocol.md) | the gateware, the hard driver, applications' `fidelity.csv` |
 | [profile format](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/docs/profile-format.md) (`otk-profile 1`) | applications' schemas and profiles: open-crank's machines, the flywheel's |
-| [co-simulation protocol v1](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/docs/cosim-protocol.md) | a co-simulation peer, such as open-crane's MuJoCo crane *(planned)* or the flywheel's `cosim_load.py` |
+| [co-simulation protocol v1](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/docs/cosim-protocol.md) | a co-simulation peer, such as open-crane's MuJoCo crane (`ohm_cosim.py`, open-crane v0.2) or the flywheel's `cosim_load.py` |
 
 **Link faults in brief.** A named link can drop frames, drop one in N, delay, jitter, corrupt byte N, or go bus-off, all switched by scenario signals. Two rules make them realistic:
 
@@ -87,7 +87,7 @@ Other programs depend on open-tick through files and a protocol, so these are wr
 | v0.5.0-beta.1 | profiles: the YAML-to-C compiler, its installer and format; the flywheel as a profile (a pre-release, so that open-crank could pin it) | open-crank v0.5 |
 | v0.5.0-beta.2 | optional sections and refs, per-point provenance in curves, the `L2_{NAME}` fix | open-crank v0.5 |
 | v0.5.0 | the same code: open-crank's machines are profiles, so v0.5's criteria are met | open-crank v0.5.0 |
-| v0.6.0 | the co-simulation link: protocol v1 over a local socket, the bench's transport, a Python reference peer, the flywheel co-simulated, the round trip measured | open-crank v1.1 *(planned)*, phase (b) of the coupling with MuJoCo |
+| v0.6.0 | the co-simulation link: protocol v1 over a local socket, the bench's transport, a Python reference peer, the flywheel co-simulated, the round trip measured | open-crank v1.1.0, phase (b) of the coupling with MuJoCo |
 
 ## Check yourself
 

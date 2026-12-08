@@ -9,7 +9,7 @@ A **finding** is a failure, a known limit or a mistake of the project's own, fou
 
 The point is never to find the same thing twice. The project's documents and pull requests cite them as **F-n**.
 
-This is the public catalogue of the 127 findings recorded from 2026-11-22 to 2026-12-07, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
+This is the public catalogue of the 140 findings recorded from 2026-11-22 to 2026-12-08, one line each. The full log, with local evidence and paths, is kept by the maintainer. The public evidence for the measured ones is in each repository's `docs/measurements/`. The stories behind the most instructive findings are told in [War stories](war-stories.md).
 
 **States:**
 
@@ -152,14 +152,27 @@ This is the public catalogue of the 127 findings recorded from 2026-11-22 to 202
 | F-125 | 12-07 | open-crane v0.1, criterion 5 | The puppet view drew 34.5 and 40.5 fps on a 144 Hz laptop display with an integrated GPU (criterion: at least 30), and 59.8 on a 60 Hz one | stated as a risk in the release's known limits; a per-frame swap log accepted for after `v0.1.0` | known limit; cause open |
 | F-126 | 12-07 | phase (b) design | Own: the ready comments' links to CI runs took the repository's name from a local folder, so they pointed at pages that do not exist; fixed by editing the comments before any merge | a link to GitHub names the repository explicitly, never from a local path | fixed; rule |
 | F-127 | 12-07 | phase (b) design | open-crank's reference controller carries its crane's calibration as a constant, fitted to `boom60`, so a plant of another shape in front of it would read wrong loads and radii; open-crane's model is LTM 1400 class | phase (b) uses a `boom60`-shaped MuJoCo crane; a configurable calibration would change the controller's portable code and is out of phase (b) | known limit; decided |
+| F-128 | 12-07 | open-tick v0.6 | open-tick's mutation check credits a kill to the first test that fails, and its real-time tests fail in any mutated, rebuilt tree: the profile compiler's mutants were reported as killed by the flywheel's hard-loop example | run the real-time tests last or apart, and check that each kill names a test that can see the mutation (accepted, not built) | open |
+| F-129 | 12-07 | open-tick v0.6 | `test_hard_loop`'s 5 ms bound failed once under ASan on a loaded shared runner; the rerun passed | rerun once and say so; if it repeats, a sanitizer-aware bound | known limit |
+| F-130 | 12-07 | open-tick v0.6 | Own: a test that plays one side of the co-simulation socket had no timeout, and hung a mutation shard until the job's limit | a timeout on the socket and a daemon thread; a test that waits on a socket or a thread has a timeout, so a failing test fails | fixed; rule |
+| F-131 | 12-07 | open-tick v0.6 | Own: a `pkill -f` meant for a stray peer matched the shell running it, which died with the work queued after it | kill by process id or group, or with a pattern that cannot match itself; nothing chained after `pkill -f` | fixed; rule |
+| F-132 | 12-08 | open-crane v0.3, board | On a real bus, Z6 compared the board's load moment utilisation with sensors the board had not read yet: 4 of 8 `crane_mj` scenarios failed only Z6. Offline, the board matched the last sensors or the ones before within 0.25 % in every frame. Z6 had never been graded on a board | the oracle compares with the nearer of the last two sensor frames (the maintainer's choice); the first series kept; before a board run, list the criteria never graded with a real bus | fixed (open-crank v1.1.1) |
+| F-133 | 12-08 | open-crane v0.3, board | Own: the board script took a relative output path and then changed directory, so the first measured series wrote no traces; the rehearsal had used an absolute path | the script makes its paths absolute first; a rehearsal uses the real kind of arguments | fixed; rule |
+| F-134 | 12-08 | open-crank #95 | Own: a pull request's description summed eight frame counts by hand, 20,621 for 18,621; corrected before anyone read it | a figure written for others is computed by a command | fixed; rule |
+| F-135 | 12-07 | open-crane v0.2 | The first gains of the MuJoCo crane's velocity actuators, a hundred times stiffer, made a static load diverge within 3 s at the 2 ms step | the stiffest gains that stay stable; stated as a choice for stability, not a hydraulic model | fixed |
+| F-136 | 12-07 | open-crane v0.2 | A raise that met its force limit stalled and then let its load run back, which a real circuit's brake valve prevents | a brake valve in the peer, holding up to 1.5 times the limit, an estimate | worked around |
+| F-137 | 12-07 | open-crane v0.2 | A hook resting on the ground was counted in the boom's holding force at a pose, and the boom rose 0.5° | the hook left out of the boom's load at a pose | fixed |
+| F-138 | 12-07 | open-crank v1.1 | With MuJoCo's physics a swinging load reads about 2 % low on the luffing cylinder, so the limiter stops luffing down at 53.3°, and the reading peaks at 117–118 % when the boom stops; a slack rope keeps a grounded load on the ground. Two criteria assumed the kinematic crane | the two criteria rewritten for `crane_mj` with their reason, not relaxed (the maintainer's choice); the controller unchanged | known limit; decided |
+| F-139 | 12-07 | open-crank v1.1 | The API check refuses an "Unreleased" CHANGELOG section unless the version is bumped; a CHANGELOG draft kept in a temporary folder was lost, and recovered from a pull request comment | the version and the CHANGELOG section go together in the release pull request; a feature's draft lives in a comment on its pull request | rule |
+| F-140 | 12-07 | open-crane v0.2 | open-crane's byte-identical check on `vcan` flaked once: a paced step woke late and a controller frame fell one step later | documented with how to recognise it; rerun once and say so | known limit |
 
 ## By the numbers
 
-Of the 127:
+Of the 140:
 
-- **54 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
+- **58 are marked as the project's own mistakes**, and a few more (F-4, F-26, F-55, F-73) are errors in a specification or a design;
 - most of the rest are the USB link's behaviour, timing on a Linux host that is not real-time, or tools that differ between machines.
 
 **Every own mistake became a rule or a fix**, and many were caught by a check written for the purpose, before anything was published.
 
-**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-07); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
+**Sources:** the project's findings log, kept by the maintainer (2026-11-22 to 12-08); open-tick [docs/bridge-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/docs/bridge-protocol.md) ("Measured link"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.4.0/CHANGELOG.md); open-crank [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v0.4.0/CHANGELOG.md), [docs/measurements/](https://github.com/Open-Heavy-Machinery/open-crank/tree/v0.4.0/docs/measurements).
