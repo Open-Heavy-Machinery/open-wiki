@@ -59,7 +59,7 @@ These were decided when the acceptance suite was designed (open-crank v0.2.1, 20
 
 An oracle that sees nothing passes the reference controller too. To prove that each criterion has teeth, open-crank builds **deliberately broken controllers**, or mutants: one that never releases on a lost EEC1, one that unlatches its fault, one that sends only every 150 ms. Each must fail the suite **by the criteria expected**.
 
-- `tools/accept_mutants.sh` does this in memory, for every scenario. Its first version used `vcan` and took about 13 minutes; in memory it takes a fraction of a second and is deterministic.
+- `tools/accept_mutants.sh` does this in memory, for every scenario. Its first version used `vcan` and took about 13 minutes; in memory it takes a few seconds and is deterministic. A mutant that only MuJoCo's crane can reveal is graded on the scenario it names, with open-crane's crane as the peer: on `main` since open-crank [#104](https://github.com/Open-Heavy-Machinery/open-crank/pull/104), the controller that does not hold the limiter's cut fails `crane_mj/luff_down_held` by H1.
 - `tools/mutation_check.sh` does the same for the unit tests: it breaks one behaviour in a scratch copy and requires the tests to notice.
 - open-tick has its own: its mutations include the link faults, the bridge codec and the gateware.
 

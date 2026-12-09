@@ -6,7 +6,7 @@ open-crane is the family's crane in [MuJoCo](https://mujoco.org), a physics engi
 - **(b) the peer** (v0.2 and v0.3): MuJoCo computes the mechanics of open-crank's crane, and open-crank turns them into torque on its engine through the load port;
 - **(c) the virtual cab** (v0.4): a person operates open-crank's crane from a page in the browser, through a node of its own on the CAN bus, with the instruments a cab shows.
 
-Repository: [Open-Heavy-Machinery/open-crane](https://github.com/Open-Heavy-Machinery/open-crane/tree/v0.4.0). Its plan, with every exit criterion and what met it, is its [ROADMAP](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/ROADMAP.md).
+Repository: [Open-Heavy-Machinery/open-crane](https://github.com/Open-Heavy-Machinery/open-crane/tree/v0.4.1). Its plan, with every exit criterion and what met it, is its [ROADMAP](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/ROADMAP.md).
 
 ## Two cranes in one repository
 
@@ -31,9 +31,9 @@ Repository: [Open-Heavy-Machinery/open-crane](https://github.com/Open-Heavy-Mach
 | `ohm_view.py` | the view: `--trace`, `--can` (v0.1) or `--state` (v0.2), in a window or headless |
 | `ohm_cosim.py`, `gen_boom60.py`, `boom60.xml` | the peer and its model (v0.2) |
 | `ohm_cab.py` | the virtual cab: a node on the bus and its page on `localhost` (v0.4) |
-| `tools/` | the installer and its lock, the fixtures from open-crank, and the board scripts of v0.3 (`board_cosim.sh`, `measure_lateness.py`, `measure_view.py`) |
-| `tests/` | `test_ohm.py` (the puppet view), `test_cosim.py` (the peer), `vcan_check.sh` (live on `vcan`), and the cab's: `test_cab.py`, `cab_check.py`, `cab_browser_check.py` and `cab_vcan_check.sh` |
-| `docs/` | [puppet-view.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/puppet-view.md), [cosim.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/cosim.md), [cab.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/cab.md) and the board evidence in `measurements/` |
+| `tools/` | the installer and its lock, the fixtures from open-crank, the board scripts of v0.3 (`board_cosim.sh`, `measure_lateness.py`, `measure_view.py`), and `held_cut.py`, the limiter's held cut measured from a run's candump (v0.4.1) |
+| `tests/` | `test_ohm.py` (the puppet view), `test_cosim.py` (the peer), `vcan_check.sh` (live on `vcan`), the cab's: `test_cab.py`, `cab_check.py`, `cab_browser_check.py` and `cab_vcan_check.sh`, and since v0.4.1 `test_held_cut.py` and `view_fps_check.sh` (the view's frame rate when stopped by Ctrl+C) |
+| `docs/` | [puppet-view.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/puppet-view.md), [cosim.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/cosim.md), [cab.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/cab.md) and the board evidence in `measurements/` |
 
 ## Phase (a): the puppet view
 
@@ -76,7 +76,7 @@ open-crank's Level 1 controller board (`oc-stm32g4-demo-crane`) on a real CAN bu
 | Each step's lateness | p99 below 1 ms, max below 10 ms | p99 0.218 to 0.247 ms, max 0.297 to 2.560 ms |
 | The view from `--state` | 30 fps or more, lag p99 below 50 ms | 115.6 to 133.7 fps on a 144 Hz display, lag p99 8.81 to 9.80 ms |
 
-The first series failed one criterion, Z6, in four scenarios. Z6 checks the controller's limiter against the oracle's, and the oracle compared the board's utilisation with sensors the board had not read yet: on a real bus its valves can leave before its loop has read the newest sensors, and with MuJoCo's crane the utilisation moves up to 50 % in one 20 ms sensor period. Offline, the board matched the last sensors or the ones before within 0.25 % in every frame. The maintainer chose to fix the oracle, in open-crank `v1.1.1`, and the second series passed everything (F-132). The first series is kept as evidence ([the evidence](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/measurements/2026-12-08-board-cosim/README.md)).
+The first series failed one criterion, Z6, in four scenarios. Z6 checks the controller's limiter against the oracle's, and the oracle compared the board's utilisation with sensors the board had not read yet: on a real bus its valves can leave before its loop has read the newest sensors, and with MuJoCo's crane the utilisation moves up to 50 % in one 20 ms sensor period. Offline, the board matched the last sensors or the ones before within 0.25 % in every frame. The maintainer chose to fix the oracle, in open-crank `v1.1.1`, and the second series passed everything (F-132). The first series is kept as evidence ([the evidence](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/measurements/2026-12-08-board-cosim/README.md)).
 
 ## What the physics showed
 
@@ -101,6 +101,9 @@ Its page is served on `localhost` only, with Python's standard library: the stat
   - the limiter's bar, with its warning, its cut and a buzzer;
   - each message's age, with a stale flag at 100 ms for the fast messages and at three periods for the slow ones.
 - **A quiet page:** if the page goes quiet (closed, hidden or frozen), the cab sends neutral levers.
+- **One page has the controls** (v0.4.1): any other page opened on the same cab is read-only until it takes them, or until the first has been silent for 2 s. On the board, a forgotten second tab had posted neutral levers that released the held cut.
+- **Bus down** (v0.4.1): if the interface goes down or away, the page says so and the cab reopens its socket when it is back. Before, its receive thread died and the page showed nothing wrong.
+- **Controller lost** (v0.4.1): after 300 ms without a frame from the controller, the page greys out the limiter's bar and lamps and the controller's fault lamp, which only the controller can tell.
 
 | Criterion | Threshold | Measured on `vcan` |
 |---|---|---|
@@ -116,9 +119,9 @@ Every run, stopped with Ctrl+C, passed open-crank's 15 criteria.
 - When it falls back below 100 %, the controller leaves its stop. The lever is still held, so the boom luffs down again, to the next cut: in the `vcan` run the limiter's state changed twice in 2 s.
 - open-crank's acceptance passes it, because the cut does hold from 100 %.
 - On the kinematic crane the cut holds with no spike.
-- Whether a limiter should hold its cut until the lever returns to neutral is a choice for open-crank's controller. open-crane reports it and does not change it ([docs/cab.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/cab.md#what-the-cab-showed)).
+- open-crane reported it and left the choice to open-crank's controller. open-crank [`v1.3.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.3.0) now holds the cut until the lever returns to neutral (SR-43), and the cab's check requires the luff spool at 0 while the lever is held ([docs/cab.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/cab.md#what-the-cab-showed)).
 
-The cab is the first piece of the maintainer's demo that open-crane holds. Running it on the board, with a person at the cab, comes next *(planned)*.
+The cab is the first piece of the maintainer's demo that open-crane holds. It ran on the board on 2026-12-08, with the maintainer at the cab, open-crank's Level 1 board as the controller and MuJoCo's crane as the peer ([cut 1](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/measurements/2026-12-08-demo-cut1-board/README.md), [again on v1.3.0](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/measurements/2026-12-08-demo-v130-board/README.md)). With one page of the cab, no held cut reopened. What the runs taught became v0.4.1 and the steps "[On the board](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/cab.md#on-the-board)".
 
 ## What Level 2 will have to resolve
 
@@ -133,7 +136,7 @@ CI runs on Ubuntu 22.04 and 24.04, on a clean machine:
 - **the puppet view:** replay and stale headless, its window with every input callback driven (F-120), its frames with EGL;
 - **the peer:** `tests/test_cosim.py`, v0.2's criteria, with tolerances written in the test before measuring;
 - **live on `vcan`** against open-crank `v1.0.0`: the view's poses against the trace, and open-crank's traces byte-identical with the view attached. This last check can flake when a paced step wakes late (F-140);
-- **the cab** (Ubuntu 24.04): live on `vcan` against open-crank `v1.2.0`, built from its tag, on `crane` and on `crane_mj` with this repository's peer, and its page driven in headless Chrome; `tests/test_cab.py` on both Ubuntu versions.
+- **the cab** (Ubuntu 24.04): live on `vcan` against open-crank `v1.3.0`, built from its tag, on `crane` and on `crane_mj` with this repository's peer, and its page driven in headless Chrome. Since v0.4.1 also two pages at once, and `vcan0` deleted and set down in the middle of a run. `tests/test_cab.py` and `tests/test_held_cut.py` run on both Ubuntu versions, and the view's frame rate after Ctrl+C in the `vcan` job.
 
 Not in CI: the board runs. Their procedure is `tools/board_cosim.sh`, and their evidence, with every file's md5 and the serials masked, is in `docs/measurements/`.
 
@@ -145,6 +148,7 @@ Not in CI: the board runs. Their procedure is `tools/board_cosim.sh`, and their 
 | [v0.2.0](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.2.0) (2026-12-08) | phase (b), cut 1: `boom60.xml`, the peer `ohm_cosim.py`, the view `--state`; determinism across machines recorded | open-crank [`v1.1.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.1.0), open-tick `v0.6.0` |
 | [v0.3.0](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.3.0) (2026-12-08) | phase (b), cut 2: the Level 1 board against MuJoCo in real time, 101 of 101 criteria; the board scripts | open-crank [`v1.1.1`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.1.1) |
 | [v0.4.0](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.0) (2026-12-08) | the virtual cab: `ohm_cab.py` and its page, at `0x31` on the bus; its checks live on `vcan` in CI | open-crank [`v1.2.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.2.0) |
+| [v0.4.1](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.1) (2026-12-09) | a patch from the board: one page has the controls, bus down, controller lost, the view's fps after Ctrl+C, the steps "On the board", `tools/held_cut.py` | open-crank [`v1.3.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.3.0) |
 
 ## Check yourself
 
@@ -170,7 +174,7 @@ The puppet view reads only the bus, and no message on the bus carries the hook's
 
 <details markdown="1"><summary>6. The page that drives the cab is closed while a lever is held. What stops the crane?</summary>
 
-The cab. Its page posts the controls every 50 ms, and after 150 ms without one, the cab sends neutral levers: measured within 200 ms. If `ohm_cab.py` itself stops, nothing is sent, and open-crank's controller counts levers older than 200 ms as 0. The crane never keeps moving on a lever nobody is holding.
+The cab. Its page posts the controls every 50 ms, and after 150 ms without one, the cab sends neutral levers: measured within 200 ms. If `ohm_cab.py` itself stops, nothing is sent, and open-crank's controller counts levers older than 200 ms as 0. The crane never keeps moving on a lever nobody is holding. The same holds if the bus goes down: since v0.4.1 the page says so, and the controller, with no fresh levers, counts them as 0.
 </details>
 
 <details markdown="1"><summary>5. Why can MuJoCo's crane not simply be put into Level 2's loop as it is?</summary>
@@ -178,4 +182,4 @@ The cab. Its page posts the controls every 50 ms, and after 150 ms without one, 
 Level 2's hard loop steps every 1 ms, and the worst lateness measured with the peer at 10 ms on the board was 2.9 ms. A Python peer in lockstep with the 1 ms loop would miss deadlines. Running the crane at 10 ms beside it gives up lockstep, and with it the determinism measured in v0.2, so it needs a design of its own.
 </details>
 
-**Sources:** open-crane [README.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/README.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/ROADMAP.md) (v0.1 to v0.4, their exit criteria), [docs/puppet-view.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/puppet-view.md), [docs/cosim.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/cosim.md), [docs/cab.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/cab.md), [docs/measurements/2026-12-07-board-view/](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/measurements/2026-12-07-board-view/README.md), [docs/measurements/2026-12-08-board-cosim/](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.0/docs/measurements/2026-12-08-board-cosim/README.md), its [`v0.2.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.2.0) [`v0.3.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.3.0) and [`v0.4.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.0) releases ([#6](https://github.com/Open-Heavy-Machinery/open-crane/pull/6), [#8](https://github.com/Open-Heavy-Machinery/open-crane/pull/8), [#11](https://github.com/Open-Heavy-Machinery/open-crane/pull/11)); open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.1/ARCHITECTURE.md) §4.6, [docs/acceptance.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.1/docs/acceptance.md) ("The crane with MuJoCo"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.1/CHANGELOG.md) (v1.1.0, v1.1.1); open-crank [docs/acceptance.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.2.0/docs/acceptance.md#free-operation-v12) at `v1.2.0` ("Free operation").
+**Sources:** open-crane [README.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/README.md), [ROADMAP.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/ROADMAP.md) (v0.1 to v0.4, their exit criteria), [docs/puppet-view.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/puppet-view.md), [docs/cosim.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/cosim.md), [docs/cab.md](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/cab.md), [docs/measurements/2026-12-07-board-view/](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/measurements/2026-12-07-board-view/README.md), [docs/measurements/2026-12-08-board-cosim/](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/measurements/2026-12-08-board-cosim/README.md), its [`v0.2.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.2.0) [`v0.3.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.3.0) and [`v0.4.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.0) releases ([#6](https://github.com/Open-Heavy-Machinery/open-crane/pull/6), [#8](https://github.com/Open-Heavy-Machinery/open-crane/pull/8), [#11](https://github.com/Open-Heavy-Machinery/open-crane/pull/11)); open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.1/ARCHITECTURE.md) §4.6, [docs/acceptance.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.1/docs/acceptance.md) ("The crane with MuJoCo"), [CHANGELOG.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.1/CHANGELOG.md) (v1.1.0, v1.1.1); open-crank [docs/acceptance.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.2.0/docs/acceptance.md#free-operation-v12) at `v1.2.0` ("Free operation").
