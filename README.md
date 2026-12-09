@@ -17,6 +17,8 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 
 **A 30-minute tour.** Start with [The big picture](big-picture.md). Then read the two concept pages that everything else leans on: [Time, SIL and HIL](concepts/time-sil-hil.md) and [The oracle](concepts/oracle-and-criteria.md).
 
+**By trying it.** [Demos](demos/): a ladder of demos, from your browser to a board on the bus, each with what you will see and how long it took.
+
 **By component.** You want to change something, or understand one repository:
 
 - [open-crank](components/open-crank.md), the engine;
