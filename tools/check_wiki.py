@@ -8,8 +8,9 @@
    tag (``blob/v0.4.0/...``) or a full 40-character commit SHA, never a
    branch, so a page keeps describing the code it was written against.
 3. No page carries private data: local paths, machine names, serial numbers.
-4. Every page except an index (``README.md``) ends its teaching with a
-   "Check yourself" section and names its sources.
+4. Every page except an index (``README.md``) and the contributors' guide
+   (``CONTRIBUTING.md``, a file of the repository, not a page) ends its
+   teaching with a "Check yourself" section and names its sources.
 
 Exit 0 if every check passes, 1 otherwise, with one line per problem.
 Usage: tools/check_wiki.py [ROOT]   (ROOT defaults to the repository root)
@@ -134,7 +135,7 @@ def main():
             for rx, what in PRIVATE:
                 if rx.search(line):
                     problems.append(f"{rel}:{n}: {what}: {line.strip()[:80]}")
-        if page.name != "README.md":
+        if page.name not in ("README.md", "CONTRIBUTING.md"):
             if not re.search(r"^## Check yourself\s*$", text, re.M):
                 problems.append(f"{rel}: no '## Check yourself' section")
             if not re.search(r"^\*\*Sources[.:]?\*\*", text, re.M):
