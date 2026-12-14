@@ -1,6 +1,6 @@
 # History
 
-How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, to a marine two-stroke on 2026-12-04, to a ship's power plant on 2026-12-05, to Level 1 governing Level 2 the same day, to a crane that moves on 2026-12-06, and to your firmware on two boards at once through a public API the same day. Each chapter tells one era the same way:
+How Open Heavy Machinery was built, from the first sentence to Level 2 on a real board in eleven days, 2026-11-18 to 28, then to two engines on one machine on 2026-12-03, to a marine two-stroke on 2026-12-04, to a ship's power plant on 2026-12-05, to Level 1 governing Level 2 the same day, to a crane that moves on 2026-12-06, to your firmware on two boards at once through a public API the same day, and to MuJoCo's crane in lockstep with the machine and a person at its cab, 2026-12-07 to 09. Each chapter tells one era the same way:
 
 - the problem;
 - what was decided, and why;
@@ -26,6 +26,20 @@ The ideas themselves are explained in the [concept pages](../concepts/); here is
 | [13. The crane's kinematics](13-the-cranes-kinematics.md) | 12-06 | open-crank v0.9.0; open-rig v0.5 | a two-engine crane, four movements on one pump, a load moment limiter; the machine drawn as joints; 40 of 40 on the board |
 | [14. The embedded control API](14-the-embedded-control-api.md) | 12-06 | open-crank v1.0.0 | a public API under SemVer, checked against a snapshot; the release eased on the crane; the controller on a second board, every Level 2 scenario passing with both in the loop |
 | [15. What comes next](15-whats-next.md) | — | *(planned)* | the H755, the engine-angle view, Renode |
+
+### Releases since chapter 14
+
+Chapter 15 follows these as they were built: the coupling with MuJoCo and the maintainer's demo. They are listed here so that the [front page](../README.md) names only each repository's latest release.
+
+| Date | Release | What it added |
+|---|---|---|
+| 12-07 | open-crane [`v0.1.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.1.0) | the puppet view: open-crank's crane drawn in MuJoCo from the bus or a trace, no physics |
+| 12-07 | open-tick [`v0.6.0`](https://github.com/Open-Heavy-Machinery/open-tick/releases/tag/v0.6.0) | a lockstep co-simulation link, through which a physics engine runs beside the machine |
+| 12-08 | open-crank [`v1.1.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.1.0) and [`v1.1.1`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.1.1); open-crane [`v0.2.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.2.0) and [`v0.3.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.3.0) | MuJoCo's crane behind the load port, in lockstep in SIL and against the Level 1 board in real time |
+| 12-08 | open-crank [`v1.2.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.2.0) | free operation: a cab of your own on the bus driving the crane |
+| 12-08 | open-crane [`v0.4.0`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.0) | the virtual cab, a page in the browser on the bus |
+| 12-08 | open-crank [`v1.3.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.3.0) | the load moment limiter's cut held until the lever returns to neutral |
+| 12-09 | open-crane [`v0.4.1`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.1) | the cab after its first runs on the board, with one page in control, bus down and controller lost |
 
 The decisions that run through every chapter, and the ones that were reversed, are collected in [Key decisions](../decisions.md).
 
@@ -62,6 +76,11 @@ The decisions that run through every chapter, and the ones that were reversed, a
        the kinematic view (open-rig v0.5); the crane on the board, 40 of 40; open-crank v0.9.0;
        the v1.0 design; the release eased (SR-42); EEC1's torque as J1939's; the API and its snapshot;
        a second G431KB, tools by serial; both boards in the loop, 17 of 17; open-crank v1.0.0
+12-07  the puppet view (open-crane v0.1.0); phase (b) designed; the lockstep link (open-tick v0.6.0)
+12-08  MuJoCo's crane behind the load port, in SIL and against the board
+       (open-crank v1.1.0, v1.1.1; open-crane v0.2.0, v0.3.0); free operation (open-crank v1.2.0);
+       the virtual cab (open-crane v0.4.0); the demo's cut 1 on the board; the held cut (open-crank v1.3.0)
+12-09  the cab after its first runs on the board (open-crane v0.4.1)
 ```
 
 ## Where this story comes from

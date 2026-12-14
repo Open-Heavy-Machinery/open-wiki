@@ -134,6 +134,17 @@ The decisions that shape the projects, each with its reason and the chapter that
 | The Level 1 board is a second NUCLEO-G431KB | it reuses the board platform and tools, so the work goes into the API and the two-board loop; the H755 becomes a v1.x | [14](history/14-the-embedded-control-api.md) |
 | Every board tool chooses its board by ST-LINK serial and refuses an ambiguous bench (F-105) | two boards of the same part cannot be told apart otherwise | [14](history/14-the-embedded-control-api.md) |
 
+### Co-simulation
+
+| Decision | Why | Chapter |
+|---|---|---|
+| A physics engine the project does not write runs as a separate process, the peer, over a local socket (open-tick v0.6) | a socket pair keeps message boundaries at a few microseconds a round trip, and the bench knows at once when the peer's process ends, and can kill it | [15](history/15-whats-next.md) |
+| The bench owns time: one exchange per step, and the peer reads no clock | free runs stay deterministic, and the same peer runs as fast as the CPU allows or paced against a board | [15](history/15-whats-next.md) |
+| A peer that does not answer within 500 ms ends the run with a named error | a missing answer is a failure to report, never a value to guess | [15](history/15-whats-next.md) |
+| The crane's hydraulics stay in open-crank; MuJoCo gets only the mechanics, a speed target and a force limit per movement (open-crank v1.1) | the controller under test commands the hydraulics and they load the engine; the controller and its API do not change | [15](history/15-whats-next.md) |
+| open-crane's MuJoCo model is shaped like open-crank's crane `boom60` (open-crane v0.2) | the controller's load moment limiter is calibrated for `boom60`, so it reads this crane correctly | [15](history/15-whats-next.md) |
+| Level 2 with MuJoCo gets a design of its own *(planned)* | the worst lateness measured, 2.9 ms, is more than the hard loop's 1 ms step, so a Python peer cannot run in lockstep inside it | [15](history/15-whats-next.md) |
+
 ### Process
 
 | Decision | Why | Chapter |
@@ -199,4 +210,4 @@ For example: the DUT-to-plant delay was declared 17.3 ms, and the board's captur
 With one plant any abstraction is a guess (ARCHITECTURE §9). It was extracted in v0.6, from the code that ran the diesel and the marine two-stroke side by side, with every earlier trace byte-identical.
 </details>
 
-**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md) §5; the project's decision log, 2026-11-18 to 12-06.
+**Sources:** the [history chapters](history/), open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.0.0/ARCHITECTURE.md) §7, §9, open-tick [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/VISION.md) §5; for co-simulation, open-tick [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/ARCHITECTURE.md) §3.18 and open-crank [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.1.0/ARCHITECTURE.md) §4.6 (the load port); the project's decision log, 2026-11-18 to 12-06.

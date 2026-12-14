@@ -11,11 +11,18 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 
 **It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v1.3.0`, open-tick's `v0.6.0`, open-rig's `v0.5` and open-crane's `v0.4.1`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
 
-**State: written at open-crank v0.4.0 and open-tick v0.4.0 (2026-11-28), brought up to open-crank v0.5.0 and open-tick v0.5.0 (2026-12-03): profiles, two engines and J1939-81 address claiming, to open-crank v0.6.0 (2026-12-04): a marine two-stroke and the plant interface, to open-crank v0.7.0 (2026-12-05): a ship's electrical plant, a power management system and the load port, to open-crank v0.8.0 (2026-12-05): a machine controller governing an engine ECU, both devices under test in one loop, and the reference controller's anti-stall, and to open-crank v0.9.0 and open-rig v0.5 (2026-12-06): a two-engine crane whose four movements share one pump, a load moment limiter, and the machine drawn as a chain of joints, and to open-crank v1.0.0 (2026-12-06): a public API under Semantic Versioning, and both levels on two boards at once, and to open-tick v0.6.0 (2026-12-07): a lockstep co-simulation link, through which a physics engine runs beside the machine, and to open-crank v1.1.0 and v1.1.1 and open-crane v0.2.0 and v0.3.0 (2026-12-08): MuJoCo's crane behind the load port, in lockstep in SIL and against the Level 1 board in real time, and to open-crank v1.2.0 (2026-12-08): free operation, a cab of your own on the bus driving the crane, and to open-crane v0.4.0 (2026-12-08): the virtual cab, a page in the browser on the bus, and to open-crank v1.3.0 (2026-12-08): the load moment limiter's cut held until the lever returns to neutral, and to open-crane v0.4.1 (2026-12-09): the cab after its first runs on the board, with one page in control, bus down and controller lost.** Anything marked *(planned)* does not exist yet.
+**Where each repository stands**, at its latest release. What every earlier release added is told in [History](history/).
+
+- **open-crank** [`v1.3.0`](https://github.com/Open-Heavy-Machinery/open-crank/releases/tag/v1.3.0) (2026-12-08): the load moment limiter's cut held until the lever returns to neutral.
+- **open-tick** [`v0.6.0`](https://github.com/Open-Heavy-Machinery/open-tick/releases/tag/v0.6.0) (2026-12-07): a lockstep co-simulation link, through which a physics engine runs beside the machine.
+- **open-rig** [`v0.5`](https://github.com/Open-Heavy-Machinery/open-rig/releases/tag/v0.5) (2026-12-06): the machine drawn as a chain of joints.
+- **open-crane** [`v0.4.1`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.1) (2026-12-09): the virtual cab after its first runs on the board, with one page in control, bus down and controller lost.
+
+Anything marked *(planned)* does not exist yet.
 
 ## Three ways to read it
 
-**A 30-minute tour.** Start with [The big picture](big-picture.md). Then read the two concept pages that everything else leans on: [Time, SIL and HIL](concepts/time-sil-hil.md) and [The oracle](concepts/oracle-and-criteria.md).
+**A 30-minute tour.** Start with [The big picture](big-picture.md): the repositories and one run, end to end. Then [The walkthrough](walkthrough.md): each problem in the order it was met, the piece that solves it, where that piece lives and the decision behind it. The two concept pages that everything else leans on are [Time, SIL and HIL](concepts/time-sil-hil.md) and [The oracle](concepts/oracle-and-criteria.md).
 
 **By trying it.** [Demos](demos/): a ladder of demos, from your browser to a board on the bus, each with what you will see and how long it took.
 
