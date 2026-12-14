@@ -54,9 +54,9 @@ What Open Heavy Machinery does, shown rather than told. The demos are a ladder. 
 
 **Steps.** open-crank's [README, "Running on a virtual CAN bus"](https://github.com/Open-Heavy-Machinery/open-crank/blob/v1.3.0/README.md#running-on-a-virtual-can-bus).
 
-**Expected.** The controller prints `WAIT_ENGINE -> RUN` at 1.79 s and holds 1500 rpm. Measured: 25.0 s, 8934 frames on `vcan0`, 0 late steps. Two things the README does not say:
+**Expected.** The controller prints `WAIT_ENGINE -> RUN` at 1.79 s and holds 1500 rpm. Measured: 25.0 s, 8934 frames on `vcan0`, 0 late steps. Two more things:
 
-- `open-crank-sil` holds the scenario's last values after its end, until Ctrl+C. Give it `--stop-at-end` to stop at 25 s (`open-crank-sil --help`).
+- `open-crank-sil` keeps running after the scenario's end, until Ctrl+C or with `--stop-at-end`: open-crank's [guide, under "Running on a virtual CAN bus"](https://github.com/Open-Heavy-Machinery/open-crank/blob/7d83ef93545788b76d462e5c9c6039c4fbf3e1f3/docs/guide.md#running-on-a-virtual-can-bus).
 - Without sudo, `unshare -rn` gives a private network namespace in which the `ip link` commands work. That is how this page's runs were made: the `vcan` module must already be loaded.
 
 ## 3b. Operate the crane from a cab in the browser
