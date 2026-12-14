@@ -71,6 +71,8 @@ A second CI job builds the site the way GitHub Pages does.
 python3 tools/check_wiki.py
 ```
 
+To change a page: [CONTRIBUTING.md](https://github.com/Open-Heavy-Machinery/open-wiki/blob/main/CONTRIBUTING.md), the checks and how to run them, and the rules every page follows.
+
 ## Licence
 
 Apache-2.0, as every Open Heavy Machinery repository.
