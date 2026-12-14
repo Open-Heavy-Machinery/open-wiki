@@ -32,6 +32,7 @@ jobs:
           missing=0
           for md in $(git ls-files '*.md'); do
             case "$md" in
+              CONTRIBUTING.md) continue ;; # a file of the repository, not a page; GitHub Pages leaves it out
               README.md) html=_site/index.html ;;
               */README.md) html="_site/${md%README.md}index.html" ;;
               *) html="_site/${md%.md}.html" ;;
