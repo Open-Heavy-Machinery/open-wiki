@@ -1,6 +1,6 @@
 # 14. The embedded control API (2026-12-06)
 
-**Covers:** open-crank v1.0 (a public API under Semantic Versioning, the crane's pump easing down at a release, the reference ECU's torque as J1939 defines it, and both levels on two boards at once) and its `v1.0.0` release. open-tick and open-rig did not change: open-crank v1.0.0 is built on open-tick v0.5.0. **Before:** [13. The crane's kinematics](13-the-cranes-kinematics.md). **Next:** [15. What comes next](15-whats-next.md).
+**Covers:** open-crank v1.0 (a public API under Semantic Versioning, the crane's pump easing down at a release, the reference ECU's torque as J1939 defines it, and both levels on two boards at once) and its `v1.0.0` release. open-tick and open-rig did not change: open-crank v1.0.0 is built on open-tick v0.5.0. **Before:** [13. The crane's kinematics](13-the-cranes-kinematics.md). **Next:** [15. MuJoCo and the cab](15-mujoco-and-the-cab.md).
 
 ## The problem
 

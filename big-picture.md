@@ -99,7 +99,7 @@ They are described in [The bench](components/the-bench.md).
 
 ## Where it stands
 
-Each repository's latest release is on the [front page](README.md). What every release added, and what it proved on a board, is told in [History](history/): Level 2 on a board in [chapter 8](history/08-level-2.md), the API and two boards in the loop in [chapter 14](history/14-the-embedded-control-api.md), and MuJoCo's crane against the board and the virtual cab in [chapter 15](history/15-whats-next.md). What comes next is in each repository's ROADMAP: the NUCLEO-H755ZIT6 (a v1.x), open-rig's engine-angle view, Renode (Track R), and a design for MuJoCo with Level 2, all *(planned)*. See [15. What comes next](history/15-whats-next.md).
+Each repository's latest release is on the [front page](README.md). What every release added, and what it proved on a board, is told in [History](history/): Level 2 on a board in [chapter 8](history/08-level-2.md), the API and two boards in the loop in [chapter 14](history/14-the-embedded-control-api.md), and MuJoCo's crane against the board and the virtual cab in [chapter 15](history/15-mujoco-and-the-cab.md). What comes next is in each repository's ROADMAP: the NUCLEO-H755ZIT6 (a v1.x), open-rig's engine-angle view, Renode (Track R), and a design for MuJoCo with Level 2, all *(planned)*. See [16. What comes next](history/16-whats-next.md).
 
 ## Check yourself
 
