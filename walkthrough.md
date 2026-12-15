@@ -98,7 +98,7 @@ Because the machine owns time (step 2), the same scenario gives the same trace i
 - **decoupling:** a 10 ms crane beside the 1 ms loop gives up lockstep;
 - **the budget:** how much of the step the peer may take.
 
-See [15. What comes next](history/15-whats-next.md).
+See [16. What comes next](history/16-whats-next.md).
 
 **Where it lives.** open-tick's `cosim.h`, its `host/cosim.h` and its reference peer `tools/cosim/otk_cosim.py`. The protocol is [docs/cosim-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/075bfcb6e2ac49eafc7dbaefed4b596983510099/docs/cosim-protocol.md). In open-crank, the load port's fifth kind, `OC_LOAD_EXTERNAL`. In [open-crane](components/open-crane.md), the peer and the model.
 
@@ -148,4 +148,4 @@ No. `open-crank-hil` has no peer. A 1 ms hard loop and a Python peer whose worst
 Grading a device by the frames it sends, timed from a scenario's events, is the same for any machine. A second machine must not write it again, and open-tick never depends on an application.
 </details>
 
-**Sources:** open-tick's README "How it fits", [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/075bfcb6e2ac49eafc7dbaefed4b596983510099/VISION.md) §5 and [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/075bfcb6e2ac49eafc7dbaefed4b596983510099/ARCHITECTURE.md) §3, at `075bfcb`; open-crank's README "How it fits" and [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/d137661431474d9b73dbd5b81600fbde5a1d4d70/ARCHITECTURE.md) §3, §4.6 and §7, at `d137661`; open-crane's README "How it fits" at `1b26f00` and its [board measurement](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/measurements/2026-12-08-board-cosim/README.md); open-tick's [cosim-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/docs/cosim-protocol.md#measured-round-trip) (the round trip); [15. What comes next](history/15-whats-next.md) (Level 2 with MuJoCo).
+**Sources:** open-tick's README "How it fits", [VISION.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/075bfcb6e2ac49eafc7dbaefed4b596983510099/VISION.md) §5 and [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/075bfcb6e2ac49eafc7dbaefed4b596983510099/ARCHITECTURE.md) §3, at `075bfcb`; open-crank's README "How it fits" and [ARCHITECTURE.md](https://github.com/Open-Heavy-Machinery/open-crank/blob/d137661431474d9b73dbd5b81600fbde5a1d4d70/ARCHITECTURE.md) §3, §4.6 and §7, at `d137661`; open-crane's README "How it fits" at `1b26f00` and its [board measurement](https://github.com/Open-Heavy-Machinery/open-crane/blob/v0.4.1/docs/measurements/2026-12-08-board-cosim/README.md); open-tick's [cosim-protocol.md](https://github.com/Open-Heavy-Machinery/open-tick/blob/v0.6.0/docs/cosim-protocol.md#measured-round-trip) (the round trip); [16. What comes next](history/16-whats-next.md) (Level 2 with MuJoCo).

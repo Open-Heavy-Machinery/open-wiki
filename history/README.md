@@ -25,11 +25,12 @@ The ideas themselves are explained in the [concept pages](../concepts/); here is
 | [12. Level 1 governs Level 2](12-level-1-governs-level-2.md) | 12-05 | open-crank v0.8.0 | a machine controller and an engine ECU as devices under test in one loop, on the board; anti-stall on a lever step |
 | [13. The crane's kinematics](13-the-cranes-kinematics.md) | 12-06 | open-crank v0.9.0; open-rig v0.5 | a two-engine crane, four movements on one pump, a load moment limiter; the machine drawn as joints; 40 of 40 on the board |
 | [14. The embedded control API](14-the-embedded-control-api.md) | 12-06 | open-crank v1.0.0 | a public API under SemVer, checked against a snapshot; the release eased on the crane; the controller on a second board, every Level 2 scenario passing with both in the loop |
-| [15. What comes next](15-whats-next.md) | — | *(planned)* | the H755, the engine-angle view, Renode |
+| [15. MuJoCo and the cab](15-mujoco-and-the-cab.md) | 12-07 to 09 | open-crane v0.1.0 to v0.4.1; open-tick v0.6.0; open-crank v1.1.0, v1.1.1, v1.2.0, v1.3.0 | MuJoCo's crane behind the load port, in lockstep and against the board; a person at a virtual cab; the limiter's cut held |
+| [16. What comes next](16-whats-next.md) | — | *(planned)* | the H755, the engine-angle view, Renode, Level 2 with MuJoCo |
 
 ### Releases since chapter 14
 
-Chapter 15 follows these as they were built: the coupling with MuJoCo and the maintainer's demo. They are listed here so that the [front page](../README.md) names only each repository's latest release.
+[Chapter 15](15-mujoco-and-the-cab.md) tells how these were built: the coupling with MuJoCo and the maintainer's demo. They are listed here so that the [front page](../README.md) names only each repository's latest release.
 
 | Date | Release | What it added |
 |---|---|---|

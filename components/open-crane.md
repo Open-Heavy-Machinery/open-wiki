@@ -125,7 +125,7 @@ The cab is the first piece of the maintainer's demo that open-crane holds. It ra
 
 ## What Level 2 will have to resolve
 
-v0.3 ran at the bench's 10 ms step. Level 2 runs open-tick's hard loop at 1 ms, with the Tang turning the engine ECU, and the worst lateness measured in v0.3 (2.9 ms, in the first series) is more than a whole 1 ms step. So the crane cannot be stepped in lockstep with that loop as it is here. Left for a design session of its own *(planned)*: the step, what the engine's plant sees of a 10 ms crane beside a 1 ms loop once lockstep is given up, and the peer's share of open-tick's budget. See [15. What comes next](../history/15-whats-next.md).
+v0.3 ran at the bench's 10 ms step. Level 2 runs open-tick's hard loop at 1 ms, with the Tang turning the engine ECU, and the worst lateness measured in v0.3 (2.9 ms, in the first series) is more than a whole 1 ms step. So the crane cannot be stepped in lockstep with that loop as it is here. Left for a design session of its own *(planned)*: the step, what the engine's plant sees of a 10 ms crane beside a 1 ms loop once lockstep is given up, and the peer's share of open-tick's budget. See [15. MuJoCo and the cab](../history/15-mujoco-and-the-cab.md) and [16. What comes next](../history/16-whats-next.md).
 
 ## The checks that guard it
 

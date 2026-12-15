@@ -103,7 +103,7 @@ The decisions that shape the projects, each with its reason and the chapter that
 | TSC1 to each set every 20 ms, two sets per step | a step's frames fit the reference board's three transmit buffers; a Choice, not a J1939 rate | [11](history/11-a-ships-power-plant.md) |
 | The load port written down, with the pump, the propeller and the electrical plant behind it | the first load on several engines is the shape of the post-1.0 co-simulation; its contract is rehearsed in deterministic C | [11](history/11-a-ships-power-plant.md) |
 | When the switchboard's status is lost, the PMS holds its requests and sends no order | acting blind on a communication fault can be the dangerous choice on a ship, as in v0.6 | [11](history/11-a-ships-power-plant.md) |
-| The order to v1.0: Level 1 governs Level 2 (v0.8), the crane's kinematics (v0.9), the embedded control API (v1.0) | v1.0 is your firmware at both levels at once; the crane's anti-stall goes inside v0.8: it limits the pump on the engine speed the engine ECU reports, as the sources read do, not on its reported torque | [15](history/15-whats-next.md) |
+| The order to v1.0: Level 1 governs Level 2 (v0.8), the crane's kinematics (v0.9), the embedded control API (v1.0) | v1.0 is your firmware at both levels at once; the crane's anti-stall goes inside v0.8: it limits the pump on the engine speed the engine ECU reports, as the sources read do, not on its reported torque | [16](history/16-whats-next.md) |
 | The controller governs the board's ECU from the host in v0.8; the second board is v1.0's | the governing logic is the same `portable/machine_ctrl` on the host or on a board; what a board proves (timing, its CAN path, its watchdog, its port) belongs to "everything together on the board" | [12](history/12-level-1-governs-level-2.md) |
 | Two sets of criteria in one run, each naming the device it grades | with two devices under test, a failure must point at one; the ECU's criteria stay as in v0.4, the controller's read only its frames | [12](history/12-level-1-governs-level-2.md) |
 | A work speed of 1000 rpm while the lever asks for flow, instead of changing the reference ECU | at 750 rpm the ECU's governor and the bridge's delay oscillate under full load (F-101); a crane's control raises the diesel's speed with its pumps, and the ECU stays the fixed device | [12](history/12-level-1-governs-level-2.md) |
@@ -138,12 +138,12 @@ The decisions that shape the projects, each with its reason and the chapter that
 
 | Decision | Why | Chapter |
 |---|---|---|
-| A physics engine the project does not write runs as a separate process, the peer, over a local socket (open-tick v0.6) | a socket pair keeps message boundaries at a few microseconds a round trip, and the bench knows at once when the peer's process ends, and can kill it | [15](history/15-whats-next.md) |
-| The bench owns time: one exchange per step, and the peer reads no clock | free runs stay deterministic, and the same peer runs as fast as the CPU allows or paced against a board | [15](history/15-whats-next.md) |
-| A peer that does not answer within 500 ms ends the run with a named error | a missing answer is a failure to report, never a value to guess | [15](history/15-whats-next.md) |
-| The crane's hydraulics stay in open-crank; MuJoCo gets only the mechanics, a speed target and a force limit per movement (open-crank v1.1) | the controller under test commands the hydraulics and they load the engine; the controller and its API do not change | [15](history/15-whats-next.md) |
-| open-crane's MuJoCo model is shaped like open-crank's crane `boom60` (open-crane v0.2) | the controller's load moment limiter is calibrated for `boom60`, so it reads this crane correctly | [15](history/15-whats-next.md) |
-| Level 2 with MuJoCo gets a design of its own *(planned)* | the worst lateness measured, 2.9 ms, is more than the hard loop's 1 ms step, so a Python peer cannot run in lockstep inside it | [15](history/15-whats-next.md) |
+| A physics engine the project does not write runs as a separate process, the peer, over a local socket (open-tick v0.6) | a socket pair keeps message boundaries at a few microseconds a round trip, and the bench knows at once when the peer's process ends, and can kill it | [15](history/15-mujoco-and-the-cab.md) |
+| The bench owns time: one exchange per step, and the peer reads no clock | free runs stay deterministic, and the same peer runs as fast as the CPU allows or paced against a board | [15](history/15-mujoco-and-the-cab.md) |
+| A peer that does not answer within 500 ms ends the run with a named error | a missing answer is a failure to report, never a value to guess | [15](history/15-mujoco-and-the-cab.md) |
+| The crane's hydraulics stay in open-crank; MuJoCo gets only the mechanics, a speed target and a force limit per movement (open-crank v1.1) | the controller under test commands the hydraulics and they load the engine; the controller and its API do not change | [15](history/15-mujoco-and-the-cab.md) |
+| open-crane's MuJoCo model is shaped like open-crank's crane `boom60` (open-crane v0.2) | the controller's load moment limiter is calibrated for `boom60`, so it reads this crane correctly | [15](history/15-mujoco-and-the-cab.md) |
+| Level 2 with MuJoCo gets a design of its own *(planned)* | the worst lateness measured, 2.9 ms, is more than the hard loop's 1 ms step, so a Python peer cannot run in lockstep inside it | [15](history/15-mujoco-and-the-cab.md) |
 
 ### Process
 
