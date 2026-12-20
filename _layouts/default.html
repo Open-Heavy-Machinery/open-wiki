@@ -31,5 +31,20 @@
 <footer class="wrap foot">
   <p>Open Heavy Machinery wiki · Apache-2.0 · <a href="https://github.com/Open-Heavy-Machinery/open-wiki/blob/main/{{ page.path }}">this page's source</a></p>
 </footer>
+{% if content contains 'language-mermaid' %}
+<!-- Only on a page with a Mermaid block: mermaid.js, pinned by version and SRI hash.
+     A ```mermaid block arrives from kramdown as div.language-mermaid; it becomes pre.mermaid. -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+document.querySelectorAll('div.language-mermaid').forEach(function (block) {
+  var pre = document.createElement('pre');
+  pre.className = 'mermaid';
+  pre.textContent = block.textContent;
+  block.replaceWith(pre);
+});
+mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+mermaid.run();
+</script>
+{% endif %}
 </body>
 </html>
