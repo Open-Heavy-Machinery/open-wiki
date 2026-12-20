@@ -42,3 +42,9 @@ jobs:
           rel=$(grep -rhoE 'href="[^":]*\.md(#[^"]*)?"' _site --include='*.html' | sort -u || true)
           if [ -n "$rel" ]; then echo "relative links still point to .md files:"; echo "$rel"; missing=1; fi
           exit $missing
+      - name: a page with a Mermaid block loads the pinned mermaid.js, and only such a page
+        run: |
+          set -e
+          grep -q 'class="language-mermaid' _site/big-picture.html
+          grep -q 'mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-' _site/big-picture.html
+          if grep -q 'mermaid@' _site/glossary.html; then echo "glossary.html loads mermaid.js without a Mermaid block"; exit 1; fi

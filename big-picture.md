@@ -18,6 +18,35 @@ Writing a believable engine meant writing a lot that has nothing to do with dies
 
 None of that cares whether the machine is a crane or a robot. That part became a project of its own, **open-tick**.
 
+## In one picture
+
+Your firmware (orange) is one node on a CAN bus. Everything else on that bus is the simulated machine (blue), which answers it the way the real one would. A referee listens to every frame, and every run leaves files you can replay in the browser. The same picture, step by step for a newcomer, is on the website: [How it works](https://open-heavy-machinery.github.io/how-it-works/).
+
+```mermaid
+flowchart LR
+    fw["<b>Your firmware</b><br/>you write this"]
+    bus(["<b>CAN bus</b>, J1939<br/>virtual or real wires"])
+    subgraph sim ["The simulated machine, on the PC"]
+        engine["Diesel engine + hydraulics<br/><i>open-crank</i>"]
+        crane["Crane physics in MuJoCo<br/><i>open-crane</i>"]
+        clock["Clock, scenarios, faults<br/><i>open-tick</i>"]
+    end
+    cab["Cab in the browser<br/><i>open-crane</i>"]
+    oracle["Oracle: PASS or FAIL<br/><i>open-tick</i>"]
+    rig["Replay in the browser<br/><i>open-rig</i>"]
+    fw <-- "run at 1500 rpm / running at 1500 rpm" --> bus
+    bus <--> engine
+    engine <-. "lockstep, every 10 ms" .-> crane
+    clock -.- engine
+    cab <--> bus
+    bus -. listens .-> oracle
+    oracle -- files --> rig
+    classDef yours fill:#f0883e33,stroke:#f0883e,stroke-width:3px
+    classDef here stroke:#8b949e,stroke-width:4px
+    class fw yours
+    style sim fill:#4493f811,stroke:#4493f8,stroke-dasharray:6 6
+```
+
 ## The repositories
 
 | Repository | What it is | Depends on |
