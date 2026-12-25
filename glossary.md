@@ -6,7 +6,7 @@ Each term in a sentence or two, with the page that explains it. The authoritativ
 
 | Term | Meaning | Explained in |
 |---|---|---|
-| **application** | a project that brings a machine and runs on open-tick: open-crank today, open-robots *(planned)* | [open-tick](components/open-tick.md) |
+| **application** | a project that brings a machine and runs on open-tick: open-crank, and [open-robots](https://github.com/Open-Heavy-Machinery/open-robots/tree/v0.1.0) | [open-tick](components/open-tick.md) |
 | **bench** | open-crank's name for its simulated machine as seen from the bus: its engines (one or two since v0.5, up to four since v0.7, each a plant and its control unit, behind the plant interface since v0.6), the loads (the pump, a propeller, an electrical plant, behind the load port since v0.7) and the operator's or the bridge's panel | [open-crank](components/open-crank.md) |
 | **anti-stall** | the reference machine controller's limit on the pump command when the engine's speed falls short of its own request (v0.8, SR-36) | [12. Level 1 governs Level 2](history/12-level-1-governs-level-2.md) |
 | **API** | what open-crank keeps stable for your firmware from 1.0.0 (v1.0, `docs/api.md`): the codec headers and the reference units' `init`, `handle_frame` and `step`, their frame bounds and default parameters, checked in CI against the snapshot `api/v1.0.0.txt` | [14. The embedded control API](history/14-the-embedded-control-api.md) |
