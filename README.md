@@ -9,7 +9,7 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 - the story of how it was built: what was tried, what broke and what each failure changed;
 - how a maintainer and an AI agent built it together.
 
-**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v1.3.0`, open-tick's `v0.6.0`, open-rig's `v0.5` and open-crane's `v0.4.1`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
+**It explains; it does not specify.** Every format, protocol and number has one home, in the repository that owns it, and this wiki links to it there. The links into the repositories name a release (open-crank's `v1.3.0`, open-tick's `v0.6.0`, open-rig's `v0.5`, open-crane's `v0.4.1` and open-robots' `v0.1.0`, or an earlier one where a page tells what happened then), so they keep pointing at the code a page was written against. Where a page and a repository disagree, the repository is right, and the page has a bug.
 
 **Where each repository stands**, at its latest release. What every earlier release added is told in [History](history/).
 
@@ -17,6 +17,7 @@ The repositories document themselves one at a time: open-crank's [ARCHITECTURE.m
 - **open-tick** [`v0.6.0`](https://github.com/Open-Heavy-Machinery/open-tick/releases/tag/v0.6.0) (2026-12-07): a lockstep co-simulation link, through which a physics engine runs beside the machine.
 - **open-rig** [`v0.5`](https://github.com/Open-Heavy-Machinery/open-rig/releases/tag/v0.5) (2026-12-06): the machine drawn as a chain of joints.
 - **open-crane** [`v0.4.1`](https://github.com/Open-Heavy-Machinery/open-crane/releases/tag/v0.4.1) (2026-12-09): the virtual cab after its first runs on the board, with one page in control, bus down and controller lost.
+- **open-robots** [`v0.1.0`](https://github.com/Open-Heavy-Machinery/open-robots/releases/tag/v0.1.0) (2026-12-25): the first release, a mecanum base in MuJoCo that moves over CAN.
 
 Anything marked *(planned)* does not exist yet.
 

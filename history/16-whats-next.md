@@ -1,6 +1,6 @@
 # 16. What comes next *(planned)*
 
-**Before:** [15. MuJoCo and the cab](15-mujoco-and-the-cab.md). Everything on this page is *(planned)*. What was built after v1.0, the coupling with MuJoCo and the demo's first pieces, is told in chapter 15. It comes only from the repositories' public ROADMAPs, open-crank's at `v1.0.0`, open-tick's at `v0.5.0` and open-rig's at `v0.5`; for "Beyond 1.0", open-crank's at `044db1a` and open-crane's at `v0.1.0`; for what is left of the coupling, open-crane's ROADMAP at `v0.4.0` and its measurements at `v0.3.0`. They say what a milestone must prove, not when. None of it is built.
+**Before:** [15. MuJoCo and the cab](15-mujoco-and-the-cab.md). Everything on this page is *(planned)*. What was built after v1.0, the coupling with MuJoCo and the demo's first pieces, is told in chapter 15. It comes only from the repositories' public ROADMAPs, open-crank's at `v1.0.0`, open-tick's at `v0.5.0` and open-rig's at `v0.5`; for open-robots, its own at `v0.1.0`; for "Beyond 1.0", open-crank's at `044db1a` and open-crane's at `v0.1.0`; for what is left of the coupling, open-crane's ROADMAP at `v0.4.0` and its measurements at `v0.3.0`. They say what a milestone must prove, not when. None of it is built.
 
 ## Where the milestones lead
 
@@ -11,7 +11,7 @@ open-crank **v1.0** is done (chapter 14): your firmware at Level 1 and at Level 
 | **open-crank v1.x:** the NUCLEO-H755ZIT6 | the controller on the Cortex-M7, with the M4 asleep. Its port needs the board's direct SMPS supply configured by the firmware, or the board locks up; FDCAN1 on PD0 and PD1; and the no-`double` check kept on a Cortex-M4F build, because the M7's FPU does double precision in hardware | that the API carries to a second microcontroller family, not only to a second board of the same part |
 | **open-rig: the engine-angle view** *(not numbered)* | crank, cam and the six injection pulses over 720°, for an ECU at Level 1 or Level 2. First to decide: in which file the Level 2 captures reach open-rig. The family's v1.0 shows the machine's views together, and this one is still missing | what an ECU at Level 2 does within one engine cycle, drawn from the run |
 | **Track R:** Renode | the board's firmware run in an emulator, in lockstep with the simulation, in CI. open-tick owns the virtual-time driver; open-crank the G4 platform description | firmware in the loop **without a board**. The risk is named: Renode has no STM32G4 platform, and its FDCAN model is only assumed to match |
-| **open-robots** | DC motors, encoders, an IMU, on a Raspberry Pi Pico bridge; no J1939 | that open-tick is not a diesel in disguise. Nothing is versioned until it starts |
+| **open-robots, after [`v0.1.0`](https://github.com/Open-Heavy-Machinery/open-robots/releases/tag/v0.1.0)** (2026-12-25, a mecanum base in MuJoCo commanded over CAN) | sensors first, then Gazebo, and later motors on PWM and direction with encoders, on a Raspberry Pi Pico or the FPGA ([its ROADMAP](https://github.com/Open-Heavy-Machinery/open-robots/blob/v0.1.0/ROADMAP.md)) | that a controller can be tested against a device that is wrong, late or silent. That open-tick is not a diesel in disguise, `v0.1.0` already showed: it needed no change there |
 
 **Beyond 1.0,** with no dates:
 

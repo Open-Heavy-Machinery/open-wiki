@@ -57,7 +57,7 @@ flowchart LR
 | [open-crane](components/open-crane.md) | **The first machine in a 3D engine.** A mobile crane in MuJoCo, a physics engine the project does not write. It shows open-crank's crane live from the bus, computes that crane's mechanics as a co-simulation peer, in lockstep with open-crank's bench, and lets a person operate it from a cab in the browser, a node of its own on the bus | open-tick's co-simulation protocol and open-crank's bus messages and crane profile, copied and pinned; no code linked, and open-crank starts it as a separate process |
 | [the website](https://open-heavy-machinery.github.io) | The public face: mission, projects, verified numbers | nothing; every number on it comes from a CI run |
 
-A planned **open-robots** (DC motors, encoders, an IMU, no J1939) exists so that open-tick is proven not to be "a diesel in disguise". Nothing of it is built *(planned)*.
+**[open-robots](https://github.com/Open-Heavy-Machinery/open-robots/tree/v0.1.0)** proves that open-tick is not "a diesel in disguise": there is no engine in it and no J1939. Its first release, `v0.1.0`, is a four-wheel mecanum base in MuJoCo. It moves because a controller commands its four simulated ODrive motor controllers over CAN. It runs on the same open-tick release as open-crank, unchanged. Sensors, motors on PWM and direction, and Gazebo are *(planned)*.
 
 **Machines in a 3D engine get repositories of their own.** open-crane is the first: open-crank keeps its machines' hydraulics, controllers and bus, and a 3D engine takes only what it computes best, the mechanics, through open-crank's load port. More such machines are meant to follow *(planned)*, each a repository of its own (open-crank's ROADMAP, "Beyond 1.0").
 
@@ -134,7 +134,7 @@ Each repository's latest release is on the [front page](README.md). What every r
 
 <details markdown="1"><summary>1. Why is open-tick a separate repository from open-crank, and which way does the dependency go?</summary>
 
-Everything around the engine (time, scenarios, grading, bridges) is the same for any machine. It was extracted so that a second machine, such as open-robots, need not write it again. open-crank depends on open-tick, pinned as a submodule. open-tick never includes an application header, and CI checks it (`tools/check_deps.sh`).
+Everything around the engine (time, scenarios, grading, bridges) is the same for any machine. It was extracted so that a second machine need not write it again, and open-robots did not. open-crank depends on open-tick, pinned as a submodule. open-tick never includes an application header, and CI checks it (`tools/check_deps.sh`).
 </details>
 
 <details markdown="1"><summary>2. What is the difference between Level 1 and Level 2, in one sentence each?</summary>
